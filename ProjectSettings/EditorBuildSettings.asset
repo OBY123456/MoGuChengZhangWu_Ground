@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: "Assets/Authorization/\u6388\u6743.unity"
+    guid: 5db2ef8c80cac254e9e6848a7ff90a73
+  - enabled: 1
+    path: "Assets/Game/Public/\u5F85\u673A\u9996\u9875/\u5F85\u673A\u9875.unity"
+    guid: aac910bb6c8a55d49bc8ecb2c99acdc6
+  - enabled: 1
+    path: "Assets/Game/\u592A\u7A7A\u5DE5\u7A0B\u5E08/\u4FEE\u590D\u6838/\u4FEE\u590D\u6838.unity"
+    guid: 4530858e2e2978541acea806f563d4ce
+  - enabled: 1
+    path: "Assets/Game/\u592A\u7A7A\u5DE5\u7A0B\u5E08/\u5BFC\u822A\u9635/\u5BFC\u822A\u9635.unity"
+    guid: 17e7d068aff1aa049b95e247bc247b93
+  - enabled: 1
+    path: "Assets/Game/\u592A\u7A7A\u5DE5\u7A0B\u5E08/\u6570\u5B66\u4ED3/\u6570\u5B66\u4ED3.unity"
+    guid: dfd41867b32c9a140a6e2558d3b5cb92
+  - enabled: 1
+    path: "Assets/Game/\u592A\u7A7A\u5DE5\u7A0B\u5E08/\u80FD\u6E90\u4ED3/\u80FD\u6E90\u4ED3.unity"
+    guid: dea5d6ad15a4b6f44a7becc73a59fe5f
+  - enabled: 1
+    path: "Assets/Game/\u592A\u7A7A\u5DE5\u7A0B\u5E08/\u8BB0\u5FC6\u4ED3/\u8BB0\u5FC6\u4ED3.unity"
+    guid: c55c386d1861ca747bd68b1589c22054
+  - enabled: 1
+    path: "Assets/Game/\u68EE\u6797\u4FA6\u63A2/\u58F0\u97F3\u6797/\u58F0\u97F3\u6797.unity"
+    guid: 1f8233ba2937e574b81277ac6e16442f
+  - enabled: 1
+    path: "Assets/Game/\u68EE\u6797\u4FA6\u63A2/\u591C\u5F71\u9635/\u591C\u5F71\u9635.unity"
+    guid: b9e0fe36a0a4a334a85e64dcd0b5c4a9
+  - enabled: 1
+    path: "Assets/Game/\u68EE\u6797\u4FA6\u63A2/\u5FBD\u7AE0\u56FE/\u5FBD\u7AE0\u56FE.unity"
+    guid: 801168f7b6d0acf49974b74078cc472a
+  - enabled: 1
+    path: "Assets/Game/\u68EE\u6797\u4FA6\u63A2/\u6797\u95F4\u8DEF/\u6797\u95F4\u8DEF.unity"
+    guid: fbbe7d76271781347b6a15efb7d53fd4
+  - enabled: 1
+    path: "Assets/Game/\u68EE\u6797\u4FA6\u63A2/\u8C1C\u6570\u6797/\u8C1C\u6570\u6797.unity"
+    guid: 8ef7434dc48e0a84e8038cf061f92dd4
+  - enabled: 1
+    path: "Assets/Game/\u6D77\u6D0B\u5B88\u62A4\u961F/\u56DE\u5BB6\u8DEF/\u56DE\u5BB6\u8DEF.unity"
+    guid: 56801896a66c7da4dbd606bb5d856633
+  - enabled: 1
+    path: "Assets/Game/\u6D77\u6D0B\u5B88\u62A4\u961F/\u5BFB\u6D77\u56FE/\u5BFB\u6D77\u56FE.unity"
+    guid: dac4158262f01e744a82cb440c26e128
+  - enabled: 1
+    path: "Assets/Game/\u6D77\u6D0B\u5B88\u62A4\u961F/\u62A4\u6D77\u661F/\u62A4\u6D77\u661F.unity"
+    guid: 733f2e3684605e64698872a7521013b5
+  - enabled: 1
+    path: "Assets/Game/\u6D77\u6D0B\u5B88\u62A4\u961F/\u63A2\u6570\u6D77/\u63A2\u6570\u6D77.unity"
+    guid: 5a3e88c584be9a14c90a9215a06f5a16
+  - enabled: 1
+    path: "Assets/Game/\u6D77\u6D0B\u5B88\u62A4\u961F/\u8BB0\u5FC6\u6F6E/\u8BB0\u5FC6\u6F6E.unity"
+    guid: 8d676fc1957497e4f8381a3c8e41685f
+  - enabled: 1
+    path: "Assets/Game/\u76CA\u667A\u6D77\u76D7/\u5DE7\u7B97\u6E7E/\u5DE7\u7B97\u6E7E.unity"
+    guid: 670f5aa001580b04e81b7438a0d1cf83
+  - enabled: 1
+    path: "Assets/Game/\u76CA\u667A\u6D77\u76D7/\u85CF\u5B9D\u56FE/\u85CF\u5B9D\u56FE.unity"
+    guid: 155737e7111fe4745aa23b72cd080c8e
+  - enabled: 1
+    path: "Assets/Game/\u76CA\u667A\u6D77\u76D7/\u8BB0\u5FC6\u9635/\u8BB0\u5FC6\u9635.unity"
+    guid: 7d764cd675fa05348ba8324a5ee409f6
+  - enabled: 1
+    path: "Assets/Game/\u76CA\u667A\u6D77\u76D7/\u8E29\u91D1\u5E01/\u8E29\u91D1\u5E01.unity"
+    guid: 2a35a5c4e044e6549b15c10277853c28
+  - enabled: 1
+    path: "Assets/Game/\u76CA\u667A\u6D77\u76D7/\u8FF7\u5BAB\u822A/\u8FF7\u5BAB\u822A.unity"
+    guid: bd182575d859c38458b62b768ba2d96f
+  m_configObjects: {}

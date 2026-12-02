@@ -1,0 +1,229 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8662f0d9e1060cc41b79663e1cf55239, type: 3}
+  m_Name: LanguageConfig
+  m_EditorClassIdentifier: 
+  LanguageEN:
+  - Key: "\u8BF7\u8054\u7F51\u66F4\u65B0\u7CFB\u7EDF\u65F6\u95F4"
+    Value: Please update the system time online
+  - Key: "\u8BBE\u5907\u6388\u6743"
+    Value: Device Authorization
+  - Key: "\u7ED1\u5B9A\u7528\u6237"
+    Value: Bind User
+  - Key: "\u7528\u6237\u7ED1\u5B9A\u8BBE\u5907"
+    Value: Bind Device to User
+  - Key: "\u8BBE\u5907\u5230\u671F\uFF0C\u8BF7\u91CD\u65B0\u6388\u6743"
+    Value: Device authorization has expired. Please reauthorize.
+  - Key: "\u4EA7\u54C1\u7F16\u53F7\u4E0D\u80FD\u4E3A\u7A7A"
+    Value: Product code cannot be empty
+  - Key: "\u5C0F\u7A0B\u5E8F\u7801\u83B7\u53D6\u4E2D..."
+    Value: Loading Mini Program QR code...
+  - Key: "\u4ED8\u6B3E\u7801"
+    Value: Payment Code
+  - Key: "\u6388\u6743\u7801"
+    Value: Authorization Code
+  - Key: "\u5143"
+    Value: CNY
+  - Key: "\u5FAE\u4FE1\u4ED8\u6B3E:"
+    Value: 'WeChat Pay:'
+  - Key: "\u6388\u6743"
+    Value: Authorization
+  - Key: "\u5C4F\u5E55\u5206\u8FA8\u7387"
+    Value: Screen Resolution
+  - Key: "\u672C\u5730\u6388\u6743\u6570\u636E\u5F02\u5E38\uFF0C\u8BF7\u91CD\u65B0\u6388\u6743\u3002"
+    Value: Local authorization data is invalid. Please reauthorize.
+  - Key: "\u672C\u5730\u6388\u6743\u6570\u636E\u5F02\u5E38\uFF0C\u8BF7\u91CD\u65B0\u8054\u7F51\u9A8C\u8BC1\u3002"
+    Value: Local authorization data is invalid. Please connect to the internet for
+      verification.
+  - Key: "\u6388\u6743\u65F6\u95F4\u683C\u5F0F\u5F02\u5E38\uFF0C\u8BF7\u91CD\u65B0\u6388\u6743\u3002"
+    Value: Invalid authorization date format. Please reauthorize.
+  - Key: "\u8BBE\u5907\u6388\u6743\u6570\u636E\u5F02\u5E38\uFF0C\u8BF7\u91CD\u65B0\u6388\u6743\u3002"
+    Value: Device authorization data is invalid. Please reauthorize.
+  - Key: "\u7CFB\u7EDF\u65F6\u95F4\u6570\u636E\u5F02\u5E38\uFF0C\u8BF7\u91CD\u65B0\u8054\u7F51\u6388\u6743\u3002"
+    Value: System time data is invalid. Please connect to the internet and reauthorize.
+  - Key: "\u672C\u5730\u65F6\u95F4\u6570\u636E\u5F02\u5E38\uFF0C\u8BF7\u91CD\u65B0\u8054\u7F51\u9A8C\u8BC1\u3002"
+    Value: Local time data is invalid. Please connect to the internet for verification.
+  - Key: "\u672C\u5730\u65F6\u95F4\u6570\u636E\u5F02\u5E38\uFF0C\u8BF7\u91CD\u65B0\u6388\u6743\u3002"
+    Value: Local time data is invalid. Please reauthorize.
+  - Key: "\u670D\u52A1\u5668\u6570\u636E\u83B7\u53D6\u5931\u8D25..."
+    Value: Failed to retrieve server data...
+  - Key: "\u8BF7\u8FDE\u63A5\u7F51\u7EDC..."
+    Value: Please connect to the internet...
+  - Key: "\u4ED8\u6B3E\u7801\u6388\u6743\u65E5\u671F\u5230\u671F\uFF0C\u8BF7\u8054\u7CFB\u76F8\u5173\u4EBA\u5458"
+    Value: Payment authorization has expired. Please contact support.
+  - Key: "\u4ED8\u6B3E\u7801\u6388\u6743\u5230\u671F\uFF0C\u8BF7\u8054\u7CFB\u76F8\u5173\u4EBA\u5458\u5E76\u8FDE\u63A5\u7F51\u7EDC"
+    Value: Payment authorization has expired. Please contact support and connect
+      to the internet.
+  - Key: "\u6388\u6743\u7801\u5230\u671F\uFF0C\u8BF7\u8054\u7CFB\u76F8\u5173\u4EBA\u5458\u5E76\u8FDE\u63A5\u7F51\u7EDC"
+    Value: Device authorization has expired. Please contact support and connect to
+      the internet.
+  - Key: "\u8BF7\u8054\u7F51\u5E76\u6821\u51C6\u672C\u5730\u65F6\u95F4"
+    Value: Please connect to the internet and correct the system time.
+  - Key: "\u8BF7\u6821\u51C6\u672C\u5730\u65F6\u95F4"
+    Value: Please correct the system time.
+  - Key: "\u8BBE\u5907\u7F16\u7801"
+    Value: Equipment number
+  - Key: "\u7248\u672C\u53F7"
+    Value: Version
+  - Key: "\u6E38\u620F\u8BBE\u7F6E"
+    Value: GameSetting
+  - Key: "\u8BBE\u7F6E\u66F4\u6539\u540E\u91CD\u542F\u751F\u6548"
+    Value: The Settings will take effect after a restart following the changes
+  - Key: "\u7BA1\u7406\u5458\u8BBE\u7F6E"
+    Value: Administrator Settings
+  - Key: "\u8BED\u8A00\u7C7B\u578B"
+    Value: Language Type
+  - Key: "\u4E2D\u6587"
+    Value: Chinese
+  - Key: "\u82F1\u6587"
+    Value: English
+  - Key: "\u6A21\u5F0F\u9009\u62E9"
+    Value: Mode Type
+  - Key: "\u514D\u8D39\u6A21\u5F0F"
+    Value: Free Mode
+  - Key: "\u8FD4 \u56DE \u6E38 \u620F"
+    Value: Back to Game
+  - Key: "\u91CD \u542F"
+    Value: Restart
+  - Key: "\u7A0B\u5E8F\u51C6\u5907\u91CD\u542F..."
+    Value: Preparing to restart...
+  - Key: "\u7BA1 \u7406 \u5458 \u8BBE \u7F6E"
+    Value: Admin Setting
+  - Key: "\u8BF7\u8F93\u5165\u5BC6\u7801..."
+    Value: Please enter the password...
+  - Key: "\u786E \u5B9A"
+    Value: Confirm
+  - Key: "\u9000 \u51FA"
+    Value: Back
+  - Key: "\u63D0\u793A\uFF1A\u6B64\u9875\u9762\u6280\u672F\u4EBA\u5458\u8BBE\u7F6E\u4F7F\u7528"
+    Value: 'Note: This page is set up for use by technicians'
+  - Key: "\u663E\u793A\u9F20\u6807"
+    Value: IsMouse
+  - Key: "\u6536\u8D39\u8BBE\u7F6E"
+    Value: Fee Settings
+  - Key: "\u6BCF\u6B21\u6536\u8D39(\u5143):"
+    Value: Cost per use (CNY)
+  - Key: "\u6700\u591A\u652F\u6301\u5C0F\u6570\u70B9\u540E\u4E24\u4F4D\u4E14\u4E0D\u80FD\u4E3A0"
+    Value: Supports up to two decimal places, and cannot be zero
+  - Key: "\u514D\u8D39\u6A21\u5F0F"
+    Value: Free Mode
+  - Key: "\u4ED8\u8D39\u6A21\u5F0F"
+    Value: Payment Model
+  - Key: "\u7B2C1\u5173"
+    Value: Level 1
+  - Key: "\u7B2C2\u5173"
+    Value: Level 2
+  - Key: "\u7B2C3\u5173"
+    Value: Level 3
+  - Key: "\u7B2C4\u5173"
+    Value: Level 4
+  - Key: "\u7B2C5\u5173"
+    Value: Level 5
+  - Key: "\u5206"
+    Value: PT
+  - Key: "\u672C\u5C40\u7ED3\u7B97"
+    Value: Match Results
+  - Key: "\u53F3\u8FB9\u80DC\u5229"
+    Value: Right Win
+  - Key: "\u5DE6\u8FB9\u80DC\u5229"
+    Value: Left Win
+  - Key: "\u5E73\u5C40"
+    Value: Draw
+  - Key: "\u6F02\u4EAE\u7684\u4E00\u5C40\uFF0C\u7EE7\u7EED\u4FDD\u6301\uFF01"
+    Value: Great Job,Keep It Up!
+  - Key: "\u5DE6\u65B9"
+    Value: Left
+  - Key: "\u53F3\u65B9"
+    Value: Right
+  - Key: "\u8FDB\u5165\u4E0B\u4E00\u5173"
+    Value: Next Level
+  - Key: "\u65D7\u9F13\u76F8\u5F53\uFF0C\u518D\u6765\u4E00\u5C40\uFF01"
+    Value: Evenly Matched!Play again!
+  - Key: "\u85CF\u5B9D\u56FE"
+    Value: Treasure Map
+  - Key: "\u5FBD\u7AE0\u56FE"
+    Value: Badge
+  - Key: "\u4FEE\u590D\u6838"
+    Value: Repair Core
+  - Key: "\u5BFB\u6D77\u56FE"
+    Value: Sea Map
+  - Key: "\u8FF7\u5BAB\u822A"
+    Value: Maze Sail
+  - Key: "\u6797\u95F4\u8DEF"
+    Value: Forest Trail
+  - Key: "\u5BFC\u822A\u9635"
+    Value: Waypoint
+  - Key: "\u56DE\u5BB6\u8DEF"
+    Value: Homeward
+  - Key: "\u8E29\u91D1\u5E01"
+    Value: Coin Stomp
+  - Key: "\u58F0\u97F3\u6797"
+    Value: Echo Woods
+  - Key: "\u80FD\u6E90\u4ED3"
+    Value: Energy Bay
+  - Key: "\u62A4\u6D77\u661F"
+    Value: Star Ward
+  - Key: "\u5DE7\u7B97\u6E7E"
+    Value: Trick Bay
+  - Key: "\u8C1C\u6570\u6797"
+    Value: Math Woods
+  - Key: "\u6570\u5B66\u4ED3"
+    Value: Math Hold
+  - Key: "\u63A2\u6570\u6D77"
+    Value: Math Sea
+  - Key: "\u8BB0\u5FC6\u9635"
+    Value: Memoria
+  - Key: "\u591C\u5F71\u9635"
+    Value: Night Array
+  - Key: "\u8BB0\u5FC6\u4ED3"
+    Value: Memory Hold
+  - Key: "\u8BB0\u5FC6\u6F6E"
+    Value: Memory Tide
+  - Key: "\u2014\u6B63\u5728\u5BFB\u627E\u5B9D\u85CF\uFF0C\u8BF7\u7A0D\u540E\u2014"
+    Value: "\u2014Searching for treasure, please wait\u2014"
+  - Key: "\u2014\u6B63\u5728\u5BFB\u627E\u68EE\u6797\u7EBF\u7D22\uFF0C\u8BF7\u7A0D\u540E\u2014"
+    Value: "\u2014Searching for forest clues, please wait\u2014"
+  - Key: "\u2014\u6B63\u5728\u542F\u52A8\u592A\u7A7A\u4EFB\u52A1\uFF0C\u8BF7\u7A0D\u540E\u2014"
+    Value: "\u2014Launching space mission, please wait\u2014"
+  - Key: "\u2014\u6B63\u5728\u63A2\u7D22\u6D77\u6D0B\u4EFB\u52A1\uFF0C\u8BF7\u7A0D\u540E\u2014"
+    Value: "\u2014Exploring ocean mission, please wait\u2014"
+  - Key: "\u52A0\u8F7D\u4E2D..."
+    Value: Loading...
+  - Key: "\u8FD4\u56DE\u9996\u9875"
+    Value: Back Home
+  - Key: 
+    Value: 
+  - Key: 
+    Value: 
+  - Key: 
+    Value: 
+  - Key: 
+    Value: 
+  - Key: 
+    Value: 
+  - Key: 
+    Value: 
+  - Key: 
+    Value: 
+  - Key: 
+    Value: 
+  - Key: 
+    Value: 
+  - Key: 
+    Value: 
+  - Key: 
+    Value: 
+  - Key: 
+    Value: 
+  - Key: 
+    Value: 
+  CopyConfig: {fileID: 0}
