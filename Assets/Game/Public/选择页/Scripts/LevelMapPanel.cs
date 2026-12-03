@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
@@ -51,8 +51,7 @@ public class LevelMapPanel : MonoBehaviour
 
     public int CurrentLevel { get; private set; }
 
-    private void Awake()
-    {
+    private void Awake() {
         if (Myself == null) Myself = GetComponent<CanvasGroup>();
         if (Myself == null) Myself = gameObject.AddComponent<CanvasGroup>();
 
@@ -73,8 +72,7 @@ public class LevelMapPanel : MonoBehaviour
         for (int i = 0; i < LevelCount - 1; i++) ConfigureFill(At(Lines, i));
     }
 
-    private void OnEnable()
-    {
+    private void OnEnable() {
         closing = false;
         pendingNextLevels = 0;
         CurrentLevel = 1;
@@ -89,30 +87,15 @@ public class LevelMapPanel : MonoBehaviour
         _animation = sequence.OnComplete(FinishAnimation);
     }
 
-    private void OnDisable()
-    {
+    private void OnDisable() {
         pendingNextLevels = 0;
         _animation?.Kill();
         _animation = null;
     }
 
-    private void Update()
-    {
-#if ENABLE_INPUT_SYSTEM
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
-        {
-            NextLevel();
-            return;
-        }
-#endif
-#if ENABLE_LEGACY_INPUT_MANAGER || !ENABLE_INPUT_SYSTEM
-        if (Input.GetKeyDown(KeyCode.Space)) NextLevel();
-#endif
-    }
+    private void Update() { }
 
-    public void NextLevel()
-    {
+    public void NextLevel() {
         if (!isActiveAndEnabled || closing || CurrentLevel >= LevelCount) return;
         if (_animation != null)
         {
@@ -140,8 +123,7 @@ public class LevelMapPanel : MonoBehaviour
         _animation = sequence.OnComplete(FinishAnimation);
     }
 
-    public void Hide(Action onHidden = null)
-    {
+    public void Hide(Action onHidden = null) {
         if (closing) return;
         closing = true;
         pendingNextLevels = 0;
@@ -156,14 +138,12 @@ public class LevelMapPanel : MonoBehaviour
         _animation = Myself.DOFade(0f, FadeDuration).SetEase(Ease.Linear).SetUpdate(true).OnComplete(() => FinishHiding(onHidden));
     }
 
-    private void FinishHiding(Action onHidden)
-    {
+    private void FinishHiding(Action onHidden) {
         _animation = null;
         onHidden?.Invoke();
     }
 
-    private void ResetLevels()
-    {
+    private void ResetLevels() {
         if (ProcessImage != null) ProcessImage.fillAmount = 0f;
         for (int i = 0; i < LevelCount; i++)
         {
@@ -186,15 +166,13 @@ public class LevelMapPanel : MonoBehaviour
         for (int i = 0; i < LevelCount - 1; i++) ResetFill(At(Lines, i));
     }
 
-    private void AppendUnlock(Sequence sequence, int index)
-    {
+    private void AppendUnlock(Sequence sequence, int index) {
         float startTime = sequence.Duration();
         AppendLevelReveal(sequence, index);
         InsertProgressAnimation(sequence, index, startTime);
     }
 
-    private void InsertProgressAnimation(Sequence sequence, int index, float startTime)
-    {
+    private void InsertProgressAnimation(Sequence sequence, int index, float startTime) {
         CanvasGroup locked = At(LockedImage, index);
         CanvasGroup current = At(CurrentImage, index);
         bool fillProgress = ProcessImage != null && index > 0;
@@ -219,8 +197,7 @@ public class LevelMapPanel : MonoBehaviour
         sequence.Insert(startTime, progress);
     }
 
-    private void AppendLevelReveal(Sequence sequence, int index)
-    {
+    private void AppendLevelReveal(Sequence sequence, int index) {
         if (index > 0)
         {
             int previous = index - 1;
@@ -237,22 +214,19 @@ public class LevelMapPanel : MonoBehaviour
         sequence.Append(label.transform.DOScale(labelScales[index], LabelDuration).SetEase(Ease.OutBack));
     }
 
-    private static void AppendFill(Sequence sequence, Image image, float duration)
-    {
+    private static void AppendFill(Sequence sequence, Image image, float duration) {
         if (image == null) return;
         sequence.AppendCallback(() => image.gameObject.SetActive(true));
         sequence.Append(image.DOFillAmount(1f, duration).SetEase(Ease.Linear));
     }
 
-    private void ResetMarker(CanvasGroup group, bool visible)
-    {
+    private void ResetMarker(CanvasGroup group, bool visible) {
         if (group == null) return;
         SetMarkerVisible(group, visible);
         if (!group.gameObject.activeSelf) group.gameObject.SetActive(true);
     }
 
-    private void SetMarkerVisible(CanvasGroup group, bool visible)
-    {
+    private void SetMarkerVisible(CanvasGroup group, bool visible) {
         if (group == null) return;
         if (!markerInput.TryGetValue(group, out var input))
         {
@@ -265,19 +239,16 @@ public class LevelMapPanel : MonoBehaviour
         group.blocksRaycasts = visible && input.BlocksRaycasts;
     }
 
-    private void SetLevelSprite(int index, Sprite sprite)
-    {
+    private void SetLevelSprite(int index, Sprite sprite) {
         Image image = At(LevelImage, index);
         if (image != null && sprite != null) image.sprite = sprite;
     }
 
-    private void UpdateProgressText()
-    {
+    private void UpdateProgressText() {
         if (ProcessText != null) ProcessText.text = $"{CurrentLevel}/{LevelCount}";
     }
 
-    private void FinishAnimation()
-    {
+    private void FinishAnimation() {
         _animation = null;
         if (closing || !isActiveAndEnabled) return;
         if (pendingNextLevels > 0 && CurrentLevel < LevelCount)
@@ -290,36 +261,62 @@ public class LevelMapPanel : MonoBehaviour
         SetInput(true);
     }
 
-    private void SetInput(bool value)
-    {
+    private void SetInput(bool value) {
         if (Myself == null) return;
         Myself.interactable = value;
         Myself.blocksRaycasts = value;
     }
 
-    private static void ConfigureFill(Image image)
-    {
+    private static void ConfigureFill(Image image) {
         if (image == null || image.type == Image.Type.Filled) return;
         image.type = Image.Type.Filled;
         image.fillMethod = Image.FillMethod.Horizontal;
         image.fillOrigin = (int)Image.OriginHorizontal.Left;
     }
 
-    private static void ResetFill(Image image)
-    {
+    private static void ResetFill(Image image) {
         if (image == null) return;
         image.fillAmount = 0f;
         image.gameObject.SetActive(false);
     }
 
-    private void HideMarker(CanvasGroup marker, Vector3 scale)
-    {
+    private void HideMarker(CanvasGroup marker, Vector3 scale) {
         SetMarkerVisible(marker, false);
         marker.transform.localScale = scale;
     }
 
-    private static T At<T>(T[] items, int index) where T : UnityEngine.Object
-    {
+    private static T At<T>(T[] items, int index) where T : UnityEngine.Object {
         return items != null && index >= 0 && index < items.Length ? items[index] : null;
     }
+
+    public bool IsAnimating { get { return _animation != null || pendingNextLevels > 0; } }
+
+    public void SetProgress(int level) {
+        if (_animation != null) _animation.Kill();
+        _animation = null;
+        pendingNextLevels = 0;
+        closing = false;
+        CurrentLevel = Mathf.Clamp(level, 1, LevelCount);
+        ResetLevels();
+        for (int i = 0; i < CurrentLevel - 1; i++)
+        {
+            SetMarkerVisible(At(LockedImage, i), false);
+            SetMarkerVisible(At(CurrentImage, i), false);
+            SetMarkerVisible(At(CompletedImage, i), true);
+            SetLevelSprite(i, At(CompletedSprite, i));
+            Image icon = At(LevelImage, i);
+            if (icon != null) { icon.gameObject.SetActive(true); icon.fillAmount = 1f; }
+            if (labels[i] != null) { labels[i].gameObject.SetActive(true); labels[i].transform.localScale = labelScales[i]; }
+            if (i > 0 && At(Lines, i - 1) != null) { Lines[i - 1].gameObject.SetActive(true); Lines[i - 1].fillAmount = 1f; }
+        }
+        if (ProcessImage != null) ProcessImage.fillAmount = Mathf.Max(0, CurrentLevel - 2) / (LevelCount - 1f);
+        UpdateProgressText();
+        Myself.alpha = 0f;
+        SetInput(false);
+        Sequence sequence = DOTween.Sequence().SetUpdate(true);
+        sequence.Append(Myself.DOFade(1f, FadeDuration));
+        AppendUnlock(sequence, CurrentLevel - 1);
+        _animation = sequence.OnComplete(FinishAnimation);
+    }
+
 }

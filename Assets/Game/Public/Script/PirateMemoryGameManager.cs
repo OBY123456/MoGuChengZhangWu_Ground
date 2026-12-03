@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -60,21 +60,19 @@ public class PirateMemoryGameManager : BaseGameManager
     private bool preparedQuestion;
     private bool preparationPreviewHidden;
 
-    protected override void Awake()
-    {
+    protected override void Awake() {
         base.Awake();
         BindAnswers(0, LeftAnswers);
         BindAnswers(1, RightAnswers);
+        if (!LScreenBuild.IsWall) HideLScreenReplicaPresentation();
     }
 
-    protected override void Start()
-    {
+    protected override void Start() {
         SetAnswerInput(false);
         base.Start();
     }
 
-    protected override void PrepareGameForReadyGo()
-    {
+    protected override void PrepareGameForReadyGo() {
         CleanupGame();
         if (!ValidateSetup()) return;
         CreateQuestion();
@@ -88,13 +86,11 @@ public class PirateMemoryGameManager : BaseGameManager
         entrance.Play();
     }
 
-    protected override bool IsPreparationVisualReady()
-    {
+    protected override bool IsPreparationVisualReady() {
         return preparationEntrance == null;
     }
 
-    protected override void InitGame()
-    {
+    protected override void InitGame() {
         if (!preparedQuestion)
         {
             GameEnd(DetermineResult());
@@ -104,13 +100,11 @@ public class PirateMemoryGameManager : BaseGameManager
         StartQuestion(false, true);
     }
 
-    protected override void CreateNextQuestion()
-    {
+    protected override void CreateNextQuestion() {
         StartQuestion(true);
     }
 
-    private void StartQuestion(bool animateButtons, bool reusePreparedQuestion = false)
-    {
+    private void StartQuestion(bool animateButtons, bool reusePreparedQuestion = false) {
         if (!IsGameRunning) return;
         CleanupGame();
         questionTimer = Mathf.Max(0.01f, QuestionDuration);
@@ -121,15 +115,13 @@ public class PirateMemoryGameManager : BaseGameManager
         PlayQuestionSequence(animateButtons);
     }
 
-    private void LateUpdate()
-    {
-        if (!IsPreparing || preparationPreviewHidden || readyGoPanel == null || !readyGoPanel.IsCountingDown) return;
+    private void LateUpdate() {
+        if (!LScreenBuild.IsWall || !IsPreparing || preparationPreviewHidden || readyGoPanel == null || !readyGoPanel.IsCountingDown) return;
         preparationPreviewHidden = true;
         HideFootprints();
     }
 
-    private void BindAnswers(int side, PirateMemoryGameButton[] buttons)
-    {
+    private void BindAnswers(int side, PirateMemoryGameButton[] buttons) {
         if (buttons == null) return;
         answers[side] = new AnswerSlot[buttons.Length];
         for (int i = 0; i < buttons.Length; i++)
@@ -145,8 +137,7 @@ public class PirateMemoryGameManager : BaseGameManager
         }
     }
 
-    private bool ValidateSetup()
-    {
+    private bool ValidateSetup() {
         if (answers[0] == null || answers[1] == null || answers[0].Length != answers[1].Length || answers[0].Length < 4 || answers[0].Length > CellCount) return InvalidSetup("左右答案按钮必须等量，每边 4～6 个。");
         HashSet<PirateMemoryGameButton> buttons = new HashSet<PirateMemoryGameButton>();
         foreach (AnswerSlot[] side in answers)
@@ -168,14 +159,13 @@ public class PirateMemoryGameManager : BaseGameManager
         return true;
     }
 
-    private bool InvalidSetup(string message)
-    {
+    private bool InvalidSetup(string message) {
         Debug.LogError("记忆阵：" + message, this);
         return false;
     }
 
-    private void CreateQuestion()
-    {
+    private void CreateQuestion() {
+        networkRevision++;
         for (int i = 0; i < CellCount; i++) digits[i] = i + 1;
         Shuffle(digits, CellCount);
         int answerCount = answers[0].Length;
@@ -196,8 +186,7 @@ public class PirateMemoryGameManager : BaseGameManager
         for (int i = 0; i < questionLength; i++) question[i] = digits[i];
     }
 
-    private static void Shuffle(int[] values, int count)
-    {
+    private static void Shuffle(int[] values, int count) {
         for (int i = count - 1; i > 0; i--)
         {
             int index = Random.Range(0, i + 1);
@@ -207,8 +196,7 @@ public class PirateMemoryGameManager : BaseGameManager
         }
     }
 
-    private float InsertButtonEntrance(Sequence timeline)
-    {
+    private float InsertButtonEntrance(Sequence timeline) {
         Canvas.ForceUpdateCanvases();
         entranceOrder.Sort((a, b) => GetScreenCenter(a.Rect).x.CompareTo(GetScreenCenter(b.Rect).x));
         float duration = Mathf.Max(0.45f, ButtonAppearDuration);
@@ -223,8 +211,7 @@ public class PirateMemoryGameManager : BaseGameManager
         return (entranceOrder.Count - 1) * stagger + duration;
     }
 
-    private void PlayQuestionSequence(bool animateButtons)
-    {
+    private void PlayQuestionSequence(bool animateButtons) {
         Canvas.ForceUpdateCanvases();
         Sequence timeline = DOTween.Sequence().SetAutoKill(true).Pause();
         questionSequence = timeline;
@@ -242,41 +229,32 @@ public class PirateMemoryGameManager : BaseGameManager
         timeline.Play();
     }
 
-    private float GetFootprintAppearanceDuration()
-    {
+    private float GetFootprintAppearanceDuration() {
         return (questionLength - 1) * FootprintStep + FootprintAppearDuration;
     }
 
-    private float GetPreviewDuration()
-    {
+    private float GetPreviewDuration() {
         return GetFootprintAppearanceDuration() + FootprintHold;
     }
 
-    private void InsertFootprintPreview(Sequence timeline, float showAt, bool isReplay)
-    {
+    private void InsertFootprintPreview(Sequence timeline, float showAt, bool isReplay) {
         bool showPreview = !isReplay;
         float duration = GetPreviewDuration();
         for (int i = 0; i < questionLength; i++)
         {
             int index = i;
-            timeline.InsertCallback(showAt + i * FootprintStep, () =>
-            {
-                if (isReplay && index == 0) showPreview = IsGameRunning && questionTimerRunning && !questionResolved && questionTimer >= duration && GetRemainingTime() >= duration;
-                if (showPreview) ShowFootprint(index);
-            });
+            timeline.InsertCallback(showAt + i * FootprintStep, () => { if (isReplay && index == 0) showPreview = IsGameRunning && questionTimerRunning && !questionResolved && questionTimer >= duration && GetRemainingTime() >= duration; if (showPreview) ShowFootprint(index); });
         }
     }
 
-    private static Sequence CreateBounce(Transform target, Vector3 scale, float duration)
-    {
+    private static Sequence CreateBounce(Transform target, Vector3 scale, float duration) {
         Sequence bounce = DOTween.Sequence().SetAutoKill(true);
         bounce.Append(target.DOScale(scale * 1.12f, duration * 0.72f).SetEase(Ease.InOutSine));
         bounce.Append(target.DOScale(scale, duration * 0.28f).SetEase(Ease.OutBack, 1.5f));
         return bounce;
     }
 
-    private void ShowFootprint(int index)
-    {
+    private void ShowFootprint(int index) {
         if ((!IsGameRunning && !IsPreparing) || questionResolved) return;
         int cellIndex = question[index] - 1;
         RectTransform cell = QuestionCells[cellIndex];
@@ -303,35 +281,35 @@ public class PirateMemoryGameManager : BaseGameManager
         footprintTweens[index] = CreateBounce(rect, Vector3.one, FootprintAppearDuration).SetUpdate(IsPreparing).SetRecyclable(false);
     }
 
-    private bool TryConvertCellPoint(RectTransform cell, Vector2 point, out Vector2 local)
-    {
+    private bool TryConvertCellPoint(RectTransform cell, Vector2 point, out Vector2 local) {
         Vector2 screen = RectTransformUtility.WorldToScreenPoint(GetCanvasCamera(cell), cell.TransformPoint(point));
         return RectTransformUtility.ScreenPointToLocalPointInRectangle(QuestionParent, screen, GetCanvasCamera(QuestionParent), out local);
     }
 
-    private static Vector2 GetScreenCenter(RectTransform rect)
-    {
+    private static Vector2 GetScreenCenter(RectTransform rect) {
         return RectTransformUtility.WorldToScreenPoint(GetCanvasCamera(rect), rect.TransformPoint(rect.rect.center));
     }
 
-    private static Camera GetCanvasCamera(RectTransform rect)
-    {
+    private static Camera GetCanvasCamera(RectTransform rect) {
         Canvas canvas = rect.GetComponentInParent<Canvas>();
         Canvas root = canvas != null ? canvas.rootCanvas : null;
         if (root == null || root.renderMode == RenderMode.ScreenSpaceOverlay) return null;
         return root.worldCamera != null ? root.worldCamera : Camera.main;
     }
 
-    private void BeginAnswering()
-    {
+    private void BeginAnswering() {
         HideFootprints();
         if (!IsGameRunning || questionResolved) return;
         StartQuestionTimer();
         SetAnswerInput(true);
     }
 
-    private void Choose(int side, AnswerSlot slot)
-    {
+    private void Choose(int side, AnswerSlot slot) {
+        if (!LScreenBuild.IsWall)
+        {
+            if (ReplicaCanInput && !slot.Button.IsCorrectLocked && (side == 0 ? replicaLeftEnabled : replicaRightEnabled)) SubmitLScreenInput(new MemoryGameData { Revision = networkRevision, Side = side, Index = System.Array.IndexOf(answers[side], slot) });
+            return;
+        }
         if (!IsGameRunning || !inputEnabled || questionResolved || !questionTimerRunning || slot.Button.IsCorrectLocked || progress[side] >= questionLength) return;
         bool correct = slot.Number == question[progress[side]];
         if (correct)
@@ -342,7 +320,7 @@ public class PirateMemoryGameManager : BaseGameManager
             else AddRightScore(PointsPerCorrectAnswer);
         }
 
-        PlayAnswerEffect(correct, GetScreenCenter(slot.Rect));
+        SendLScreenFeedback(new MemoryGameData { Revision = networkRevision, Side = side, Index = System.Array.IndexOf(answers[side], slot), Correct = correct });
         if (progress[side] == questionLength)
         {
             foreach (AnswerSlot answer in answers[side]) answer.Button.interactable = false;
@@ -351,13 +329,11 @@ public class PirateMemoryGameManager : BaseGameManager
         if (progress[0] == questionLength && progress[1] == questionLength) FinishQuestion();
     }
 
-    protected override void OnQuestionTimeout()
-    {
+    protected override void OnQuestionTimeout() {
         FinishQuestion();
     }
 
-    private void FinishQuestion()
-    {
+    private void FinishQuestion() {
         questionResolved = true;
         SetAnswerInput(false);
         StopQuestionSequence();
@@ -365,22 +341,19 @@ public class PirateMemoryGameManager : BaseGameManager
         ScheduleNextQuestion(CreateNextQuestion);
     }
 
-    private void SetAnswerInput(bool enabled)
-    {
+    private void SetAnswerInput(bool enabled) {
         inputEnabled = enabled;
         foreach (AnswerSlot slot in entranceOrder) if (slot.Button != null) slot.Button.interactable = enabled && !slot.Button.IsCorrectLocked;
     }
 
-    private void StopQuestionSequence()
-    {
+    private void StopQuestionSequence() {
         Sequence timeline = questionSequence;
         questionSequence = null;
         if (timeline != null) timeline.Kill(false);
         HideFootprints();
     }
 
-    private void HideFootprints()
-    {
+    private void HideFootprints() {
         for (int i = 0; i < footprints.Length; i++)
         {
             Tween tween = footprintTweens[i];
@@ -392,8 +365,7 @@ public class PirateMemoryGameManager : BaseGameManager
         }
     }
 
-    protected override void CleanupGame()
-    {
+    protected override void CleanupGame() {
         SetAnswerInput(false);
         preparedQuestion = false;
         preparationPreviewHidden = false;
@@ -404,14 +376,110 @@ public class PirateMemoryGameManager : BaseGameManager
         foreach (AnswerSlot slot in entranceOrder) if (slot.Rect != null) slot.Rect.localScale = slot.Scale;
     }
 
-    private void OnDisable()
-    {
+    private void OnDisable() {
         CancelForSceneExit();
     }
 
-    protected override void OnDestroy()
-    {
+    protected override void OnDestroy() {
         foreach (AnswerSlot slot in entranceOrder) if (slot.Button != null) slot.Button.RemoveListener(slot.Click);
         base.OnDestroy();
     }
+    private int networkRevision;
+    private bool replicaLeftEnabled, replicaRightEnabled;
+    public override int LScreenRevision { get { return networkRevision; } }
+    protected override System.Type LScreenDataType { get { return typeof(MemoryGameData); } }
+    protected override LScreenGameData CaptureLScreenState() {
+        if (answers[0] == null || answers[1] == null) return null;
+        int count = answers[0].Length;
+        int[] numbers = new int[count];
+        bool[] leftLocked = new bool[count];
+        bool[] rightLocked = new bool[count];
+        for (int i = 0; i < count; i++)
+        {
+            numbers[i] = answers[0][i].Number;
+            leftLocked[i] = answers[0][i].Button.IsCorrectLocked;
+            rightLocked[i] = answers[1][i].Button.IsCorrectLocked;
+        }
+        return new MemoryGameData { Numbers = numbers, LeftLocked = leftLocked, RightLocked = rightLocked, LeftEnabled = IsGameRunning && inputEnabled && questionTimerRunning && progress[0] < questionLength, RightEnabled = IsGameRunning && inputEnabled && questionTimerRunning && progress[1] < questionLength };
+    }
+
+    protected override void PrepareLScreenReplica() {
+        CleanupGame();
+        networkRevision = -1;
+        HideLScreenReplicaPresentation();
+    }
+
+    protected override void ApplyLScreenState(LScreenGameData value) {
+        MemoryGameData data = (MemoryGameData)value;
+        if (answers[0] == null || answers[1] == null || data.Numbers == null || data.LeftLocked == null || data.RightLocked == null || data.Numbers.Length != answers[0].Length || data.LeftLocked.Length != answers[0].Length || data.RightLocked.Length != answers[1].Length) return;
+        if (networkRevision != data.Revision)
+        {
+            bool animate = BeginLScreenReplicaQuestionPresentation();
+            CleanupGame();
+            networkRevision = data.Revision;
+            ReplicaVisualReady = !animate;
+            for (int side = 0; side < 2; side++) for (int i = 0; i < data.Numbers.Length; i++)
+            {
+                answers[side][i].Number = data.Numbers[i];
+                answers[side][i].Label.text = data.Numbers[i].ToString();
+                answers[side][i].Button.ResetForQuestion();
+            }
+            if (animate)
+            {
+                Sequence sequence = DOTween.Sequence().SetUpdate(true).Pause();
+                preparationEntrance = sequence;
+                InsertButtonEntrance(sequence);
+                int generation = ReplicaPresentationGeneration;
+                int expectedRevision = LScreenRevision;
+                sequence.OnComplete(() => { if (!IsReplicaPresentationCurrent(generation) || LScreenRevision != expectedRevision) return; preparationEntrance = null; ReplicaVisualReady = true; RefreshLScreenReplicaButtons(); });
+                sequence.Play();
+            }
+            else
+            {
+                foreach (AnswerSlot slot in entranceOrder) slot.Rect.localScale = slot.Scale;
+            }
+        }
+        replicaLeftEnabled = data.LeftEnabled;
+        replicaRightEnabled = data.RightEnabled;
+        for (int side = 0; side < 2; side++) for (int i = 0; i < data.Numbers.Length; i++) if (side == 0 ? data.LeftLocked[i] : data.RightLocked[i]) answers[side][i].Button.LockCorrect();
+        RefreshLScreenReplicaButtons();
+    }
+
+    private void RefreshLScreenReplicaButtons() {
+        for (int side = 0; side < 2; side++) if (answers[side] != null) foreach (AnswerSlot slot in answers[side]) slot.Button.interactable = ReplicaCanInput && !slot.Button.IsCorrectLocked && (side == 0 ? replicaLeftEnabled : replicaRightEnabled);
+    }
+
+    protected override void OnLScreenReplicaStarted() { RefreshLScreenReplicaButtons(); }
+    protected override void HandleLScreenInput(LScreenGameData data) {
+        if (data.Revision != networkRevision || data.Side < 0 || data.Side > 1 || data.Index < 0 || data.Index >= answers[data.Side].Length) return;
+        Choose(data.Side, answers[data.Side][data.Index]);
+    }
+
+    protected override void HandleLScreenFeedback(LScreenGameData data) {
+        if (data.Revision != networkRevision || data.Side < 0 || data.Side > 1 || data.Index < 0 || data.Index >= answers[data.Side].Length) return;
+        AnswerSlot slot = answers[data.Side][data.Index];
+        if (data.Correct) slot.Button.LockCorrect();
+        PlayAnswerEffect(data.Correct, GetScreenCenter(slot.Rect));
+    }
+
+    public override void CollectLScreenViews(List<Transform> wall, List<Transform> floor) {
+        LScreenView.Add(wall, QuestionParent);
+        foreach (RectTransform cell in QuestionCells) LScreenView.Add(wall, cell);
+        foreach (PirateMemoryGameButton button in LeftAnswers) LScreenView.Add(floor, button);
+        foreach (PirateMemoryGameButton button in RightAnswers) LScreenView.Add(floor, button);
+    }
+
+    protected override void OnLScreenReplicaStopped() {
+        SetAnswerInput(false);
+        if (preparationEntrance != null) preparationEntrance.Kill(false);
+        preparationEntrance = null;
+        StopQuestionSequence();
+    }
+
+    protected override void HideLScreenReplicaPresentation() {
+        ReplicaVisualReady = false;
+        SetAnswerInput(false);
+        foreach (AnswerSlot slot in entranceOrder) if (slot.Rect != null) slot.Rect.localScale = Vector3.zero;
+    }
+
 }

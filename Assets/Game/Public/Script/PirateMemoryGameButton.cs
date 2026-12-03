@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class PirateMemoryGameButton : TouchUIButton
 {
@@ -7,8 +7,7 @@ public class PirateMemoryGameButton : TouchUIButton
     private bool applyingPressedVisual;
     private bool refreshAfterTouch;
 
-    public override void OnTouch(Vector3 point)
-    {
+    public override void OnTouch(Vector3 point) {
         if (IsCorrectLocked) return;
         base.OnTouch(point);
         if (!refreshAfterTouch) return;
@@ -16,29 +15,25 @@ public class PirateMemoryGameButton : TouchUIButton
         RefreshVisual();
     }
 
-    public void LockCorrect()
-    {
+    public void LockCorrect() {
         IsCorrectLocked = true;
         interactable = false;
     }
 
-    public void ResetForQuestion()
-    {
+    public void ResetForQuestion() {
         IsCorrectLocked = false;
         refreshAfterTouch = false;
         interactable = false;
         RefreshVisual();
     }
 
-    protected override void PlayPressedVisual()
-    {
+    protected override void PlayPressedVisual() {
         applyingPressedVisual = true;
         base.PlayPressedVisual();
         applyingPressedVisual = false;
     }
 
-    protected override void RefreshVisual()
-    {
+    protected override void RefreshVisual() {
         // 按下时长为 0 时，也要等本次点击的判定执行完再恢复图片。
         if (applyingPressedVisual)
         {

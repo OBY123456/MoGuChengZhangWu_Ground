@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using TUIOsharp;
 using TUIOsharp.DataProcessors;
 using UnityEngine;
@@ -29,8 +29,7 @@ namespace OBYTouch
     {
         public static event Action<Vector3> clickevent;
 
-        public static void OnClickEvent(Vector3 hitPoint)
-        {
+        public static void OnClickEvent(Vector3 hitPoint) {
             clickevent?.Invoke(hitPoint);
         }
     }
@@ -65,19 +64,16 @@ namespace OBYTouch
             }
         }
 
-        private void Awake()
-        {
+        private void Awake() {
             Instance = this;
             DontDestroyOnLoad(this);
         }
 
-        private void Start()
-        {
+        private void Start() {
             Open();
         }
 
-        public void Open()
-        {
+        public void Open() {
             screenWidth = Screen.width;
             screenHeight = Screen.height;
 
@@ -86,14 +82,12 @@ namespace OBYTouch
             connect();
         }
 
-        public void Hide()
-        {
+        public void Hide() {
             cursorProcessor.CursorAdded -= OnCursorAdded;
             disconnect();
         }
 
-        private void disconnect()
-        {
+        private void disconnect() {
             if (server != null)
             {
                 server.RemoveAllDataProcessors();
@@ -102,8 +96,7 @@ namespace OBYTouch
             }
         }
 
-        private void connect()
-        {
+        private void connect() {
             if (!Application.isPlaying) return;
             if (server != null) disconnect();
             server = new TuioServer(TuioPort);
@@ -111,8 +104,7 @@ namespace OBYTouch
             updateInputs();
         }
 
-        private void updateInputs()
-        {
+        private void updateInputs() {
             if (server == null) return;
 
             if ((supportedInputs & InputType.Cursors) != 0)
@@ -126,8 +118,7 @@ namespace OBYTouch
             }
         }
 
-        private void OnCursorAdded(object sender, TuioCursorEventArgs e)
-        {
+        private void OnCursorAdded(object sender, TuioCursorEventArgs e) {
             var entity = e.Cursor;
             lock (this)
             {
@@ -137,8 +128,7 @@ namespace OBYTouch
             }
         }
 
-        public void RandPointSet()
-        {
+        public void RandPointSet() {
             if(IsAutoInput)
             {
                 IsAutoInput = false;
@@ -149,8 +139,7 @@ namespace OBYTouch
             }
         }
 
-        public void RandPointHide()
-        {
+        public void RandPointHide() {
             IsAutoInput = false;
         }
     }

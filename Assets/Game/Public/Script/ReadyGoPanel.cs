@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using DG.Tweening;
 using UnityEngine;
@@ -33,8 +33,7 @@ public class ReadyGoPanel : MonoBehaviour
     private Action onCountdownFinished;
     private Vector3 normalScale = Vector3.one;
 
-    private void Awake()
-    {
+    private void Awake() {
         if (Myself == null) Myself = GetComponent<CanvasGroup>();
         if (audioSource != null)
         {
@@ -50,8 +49,7 @@ public class ReadyGoPanel : MonoBehaviour
     }
 
     /// <summary>不负责创建题目或播放 NPC 语音，只负责倒计时。</summary>
-    public void PlayCountdown(Action onComplete)
-    {
+    public void PlayCountdown(Action onComplete) {
         CancelCountdown();
         onCountdownFinished = onComplete;
         IsCountingDown = true;
@@ -65,8 +63,7 @@ public class ReadyGoPanel : MonoBehaviour
         countdownRoutine = StartCoroutine(CountdownFlow());
     }
 
-    private IEnumerator CountdownFlow()
-    {
+    private IEnumerator CountdownFlow() {
         for (int index = 0; index < 4; index++)
         {
             if (scaleTween != null) scaleTween.Kill();
@@ -118,18 +115,15 @@ public class ReadyGoPanel : MonoBehaviour
         callback?.Invoke();
     }
 
-    private Sprite GetSprite(int index)
-    {
+    private Sprite GetSprite(int index) {
         return sprites != null && index < sprites.Length ? sprites[index] : null;
     }
 
-    private AudioClip GetAudioClip(int index)
-    {
+    private AudioClip GetAudioClip(int index) {
         return audioClips != null && index < audioClips.Length ? audioClips[index] : null;
     }
 
-    public void CancelCountdown()
-    {
+    public void CancelCountdown() {
         if (countdownRoutine != null) StopCoroutine(countdownRoutine);
         if (scaleTween != null) scaleTween.Kill();
         if (audioSource != null) audioSource.Stop();
@@ -140,8 +134,7 @@ public class ReadyGoPanel : MonoBehaviour
         Hide();
     }
 
-    private void Hide()
-    {
+    private void Hide() {
         if (Myself != null)
         {
             Myself.alpha = 0f;
@@ -155,8 +148,7 @@ public class ReadyGoPanel : MonoBehaviour
         }
     }
 
-    private void OnDisable()
-    {
+    private void OnDisable() {
         CancelCountdown();
     }
 }

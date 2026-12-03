@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
 using Lean.Pool;
@@ -165,8 +165,7 @@ public class PirateMazeGameManager : BaseGameManager
     private Vector3 leftFirstPosition, leftLastPosition, rightFirstPosition, rightLastPosition;
     private Vector2 leftFirstSize, leftLastSize, rightFirstSize, rightLastSize;
 
-    protected override void Awake()
-    {
+    protected override void Awake() {
         base.Awake();
         CacheButtonScales();
         BindButtons();
@@ -174,8 +173,7 @@ public class PirateMazeGameManager : BaseGameManager
         HideIntroButtons();
     }
 
-    protected override void PrepareGameForReadyGo()
-    {
+    protected override void PrepareGameForReadyGo() {
         ending = false;
         // 无操作换题使用独立的QuestionDuration，不读取或重置全局GameDuration计时。
         inactivityDuration = Mathf.Max(0.1f, QuestionDuration);
@@ -185,8 +183,7 @@ public class PirateMazeGameManager : BaseGameManager
 
     protected override bool IsPreparationVisualReady() => configurationFailed || (sides[0].Ready && sides[1].Ready);
 
-    protected override void InitGame()
-    {
+    protected override void InitGame() {
         questionTimerRunning = false;
         if (!configurationValid || sides[0].Map == null || sides[1].Map == null)
         {
@@ -198,8 +195,10 @@ public class PirateMazeGameManager : BaseGameManager
         OpenSideQuestionInput(1);
     }
 
-    protected override void Update()
-    {
+    protected override void Update() {
+        if (!LScreenBuild.IsWall) { base.Update(); return; }
+        if (!IsGameRunning) { base.Update(); return; }
+        if (!SceneControl.Instance.CanPlay) return;
         if (!IsGameRunning) return;
         // 全局计时始终由基类推进，到点无条件进入结算；无操作换题不显示倒计时UI。
         questionTimerRunning = false;
@@ -209,15 +208,13 @@ public class PirateMazeGameManager : BaseGameManager
         UpdateSideInactivity(Time.deltaTime);
     }
 
-    protected override void RefreshTimerUI()
-    {
+    protected override void RefreshTimerUI() {
         if (GameTimerText == null) return;
         int seconds = Mathf.CeilToInt(Mathf.Max(0f, GetRemainingTime()));
         GameTimerText.text = $"{seconds / 60:00}:{seconds % 60:00}";
     }
 
-    private void UpdateSideInactivity(float deltaTime)
-    {
+    private void UpdateSideInactivity(float deltaTime) {
         if (deltaTime <= 0f) return;
         for (int side = 0; side < 2; side++)
         {
@@ -229,13 +226,11 @@ public class PirateMazeGameManager : BaseGameManager
         }
     }
 
-    private void RecordMovement(int side)
-    {
+    private void RecordMovement(int side) {
         sides[side].IdleElapsed = 0f;
     }
 
-    private void GenerateMaps()
-    {
+    private void GenerateMaps() {
         ClearAllQuestions();
         CacheButtonScales();
         BindButtons();
@@ -256,8 +251,7 @@ public class PirateMazeGameManager : BaseGameManager
         if (configurationValid) CacheLayoutState();
     }
 
-    private void GenerateSideQuestion(int side, bool animateButtons)
-    {
+    private void GenerateSideQuestion(int side, bool animateButtons) {
         if (!configurationValid || ending || (!IsGameRunning && !IsPreparing)) return;
         SideState state = sides[side];
         int previousStart = state.Map != null ? state.Map.Start : -1;
@@ -286,8 +280,7 @@ public class PirateMazeGameManager : BaseGameManager
         }
     }
 
-    private bool ValidateConfiguration()
-    {
+    private bool ValidateConfiguration() {
         if (Columns < 4 || Rows < 4) return ConfigurationError("Columns和Rows都必须至少为4。");
         long count = (long)Columns * Rows;
         if (count > int.MaxValue) return ConfigurationError("棋盘尺寸过大。");
@@ -333,8 +326,7 @@ public class PirateMazeGameManager : BaseGameManager
         return true;
     }
 
-    private bool ConfigurationError(string message)
-    {
+    private bool ConfigurationError(string message) {
         Debug.LogError("迷宫配置：" + message, this);
         return false;
     }
@@ -345,8 +337,7 @@ public class PirateMazeGameManager : BaseGameManager
     private bool IsEdge(int index) => index % Columns == 0 || index % Columns == Columns - 1 || index / Columns == 0 || index / Columns == Rows - 1;
     private int Manhattan(int first, int second) => Mathf.Abs(first % Columns - second % Columns) + Mathf.Abs(first / Columns - second / Columns);
 
-    private MapData BuildMap(int excludedStart, int previousStart)
-    {
+    private MapData BuildMap(int excludedStart, int previousStart) {
         int total = Columns * Rows;
         int kinds = ObstacleItem != null ? ObstacleItem.Length : 0;
         MapData map = new MapData { Obstacles = new int[total], Scores = new bool[total] };
@@ -385,8 +376,7 @@ public class PirateMazeGameManager : BaseGameManager
 
     private int OrientedIndex(bool horizontal, int x, int y) => horizontal ? y * Columns + x : x * Columns + y;
 
-    private bool TryBuildBarrierDetour(MapData map, int excludedStart, int previousStart, bool[] reserved, List<int> forced)
-    {
+    private bool TryBuildBarrierDetour(MapData map, int excludedStart, int previousStart, bool[] reserved, List<int> forced) {
         int kinds = ObstacleItem.Length;
         int requested = Mathf.Max(kinds, ObstaclesPerBoard);
         int candidates = 0;
@@ -442,8 +432,7 @@ public class PirateMazeGameManager : BaseGameManager
         return true;
     }
 
-    private bool TryBuildSingleBlockDetour(MapData map, int excludedStart, int previousStart, bool[] reserved, List<int> forced)
-    {
+    private bool TryBuildSingleBlockDetour(MapData map, int excludedStart, int previousStart, bool[] reserved, List<int> forced) {
         int candidates = 0;
         DetourPlan plan = new DetourPlan();
         for (int pass = 0; pass < 2 && candidates == 0; pass++)
@@ -485,8 +474,7 @@ public class PirateMazeGameManager : BaseGameManager
         return true;
     }
 
-    private void ReserveLine(int first, int last, bool[] reserved)
-    {
+    private void ReserveLine(int first, int last, bool[] reserved) {
         int current = first;
         reserved[current] = true;
         while (current != last)
@@ -499,8 +487,7 @@ public class PirateMazeGameManager : BaseGameManager
         }
     }
 
-    private int GetShortestDistance(MapData map)
-    {
+    private int GetShortestDistance(MapData map) {
         int[] distance = new int[map.Obstacles.Length];
         for (int i = 0; i < distance.Length; i++) distance[i] = -1;
         Queue<int> queue = new Queue<int>();
@@ -525,8 +512,7 @@ public class PirateMazeGameManager : BaseGameManager
         return -1;
     }
 
-    private void PickEndpoints(MapData map, int excludedStart, int previousStart, int kinds)
-    {
+    private void PickEndpoints(MapData map, int excludedStart, int previousStart, int kinds) {
         List<int> edges = new List<int>();
         for (int i = 0; i < Columns * Rows; i++)
         {
@@ -551,8 +537,7 @@ public class PirateMazeGameManager : BaseGameManager
         if (candidates == 0) throw new System.InvalidOperationException("迷宫无法选择合法的边缘起终点。");
     }
 
-    private List<int> FindReachableCells(MapData map)
-    {
+    private List<int> FindReachableCells(MapData map) {
         List<int> reachable = new List<int>();
         Queue<int> queue = new Queue<int>();
         bool[] visited = new bool[map.Obstacles.Length];
@@ -570,15 +555,13 @@ public class PirateMazeGameManager : BaseGameManager
         return reachable;
     }
 
-    private void EnqueueOpenNeighbor(MapData map, int cell, Vector2Int delta, bool[] visited, Queue<int> queue)
-    {
+    private void EnqueueOpenNeighbor(MapData map, int cell, Vector2Int delta, bool[] visited, Queue<int> queue) {
         if (!TryNeighbor(cell, delta, out int next) || visited[next] || map.Obstacles[next] >= 0) return;
         visited[next] = true;
         queue.Enqueue(next);
     }
 
-    private bool TryNeighbor(int cell, Vector2Int delta, out int next)
-    {
+    private bool TryNeighbor(int cell, Vector2Int delta, out int next) {
         Vector2Int position = CellPosition(cell);
         int x = position.x + delta.x;
         int y = position.y - delta.y;
@@ -588,8 +571,7 @@ public class PirateMazeGameManager : BaseGameManager
         return true;
     }
 
-    private static void Shuffle(List<int> values)
-    {
+    private static void Shuffle(List<int> values) {
         for (int i = values.Count - 1; i > 0; i--)
         {
             int other = Random.Range(0, i + 1);
@@ -599,8 +581,7 @@ public class PirateMazeGameManager : BaseGameManager
         }
     }
 
-    private void SpawnBoard(int side)
-    {
+    private void SpawnBoard(int side) {
         SideState state = sides[side];
         MapData map = state.Map;
         state.Cell = map.Start;
@@ -619,8 +600,7 @@ public class PirateMazeGameManager : BaseGameManager
         state.Ship.Rect.SetAsLastSibling();
     }
 
-    private PooledView SpawnView(GameObject prefab, int side, int cell, float sizeRatio, bool preserveAspect, bool preservePrefabSize = false)
-    {
+    private PooledView SpawnView(GameObject prefab, int side, int cell, float sizeRatio, bool preserveAspect, bool preservePrefabSize = false) {
         GameObject clone = LeanPool.Spawn(prefab, Vector3.zero, Quaternion.identity, Parent);
         if (clone == null) throw new System.InvalidOperationException("LeanPool无法生成：" + prefab.name + "。请检查池的容量和限制。");
         RectTransform rect = clone.GetComponent<RectTransform>();
@@ -652,14 +632,12 @@ public class PirateMazeGameManager : BaseGameManager
         return view;
     }
 
-    private void RebuildBoardLayouts()
-    {
+    private void RebuildBoardLayouts() {
         RebuildSideLayout(0);
         RebuildSideLayout(1);
     }
 
-    private void NormalizeCellOrder(int side)
-    {
+    private void NormalizeCellOrder(int side) {
         SideBoard board = GetBoard(side);
         List<RectTransform> ordered = new List<RectTransform>(board.Cells);
         ordered.Sort((first, second) => GetScreenCenter(second).y.CompareTo(GetScreenCenter(first).y));
@@ -671,16 +649,14 @@ public class PirateMazeGameManager : BaseGameManager
         }
     }
 
-    private void RebuildSideLayout(int side)
-    {
+    private void RebuildSideLayout(int side) {
         Canvas.ForceUpdateCanvases();
         RectTransform layout = GetBoard(side).Cells[0].parent as RectTransform;
         if (layout != null) LayoutRebuilder.ForceRebuildLayoutImmediate(layout);
         Canvas.ForceUpdateCanvases();
     }
 
-    private static Camera GetUiCamera(RectTransform rect)
-    {
+    private static Camera GetUiCamera(RectTransform rect) {
         Canvas canvas = rect != null ? rect.GetComponentInParent<Canvas>() : null;
         if (canvas == null) return null;
         canvas = canvas.rootCanvas;
@@ -688,39 +664,33 @@ public class PirateMazeGameManager : BaseGameManager
         return canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
     }
 
-    private static bool HasUiCamera(RectTransform rect)
-    {
+    private static bool HasUiCamera(RectTransform rect) {
         Canvas canvas = rect != null ? rect.GetComponentInParent<Canvas>() : null;
         return canvas != null && (canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay || GetUiCamera(rect) != null);
     }
 
-    private static Vector2 GetScreenCenter(RectTransform rect)
-    {
+    private static Vector2 GetScreenCenter(RectTransform rect) {
         return RectTransformUtility.WorldToScreenPoint(GetUiCamera(rect), rect.TransformPoint(rect.rect.center));
     }
 
-    private void RefreshCameras()
-    {
+    private void RefreshCameras() {
         parentCamera = GetUiCamera(Parent);
         for (int side = 0; side < 2; side++) cellCameras[side] = GetUiCamera(GetBoard(side).Cells[0]);
     }
 
-    private Vector2 ScreenToParent(Vector2 screen)
-    {
+    private Vector2 ScreenToParent(Vector2 screen) {
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(Parent, screen, parentCamera, out Vector2 local)) return Vector2.zero;
         // 固定中心锚点的anchoredPosition要减去父Rect的中心，兼容非中心pivot。
         return local - Parent.rect.center;
     }
 
-    private Vector2 GetCellAnchor(int side, int cell)
-    {
+    private Vector2 GetCellAnchor(int side, int cell) {
         RectTransform rect = GetBoard(side).Cells[cell];
         Vector2 screen = RectTransformUtility.WorldToScreenPoint(cellCameras[side], rect.TransformPoint(rect.rect.center));
         return ScreenToParent(screen);
     }
 
-    private Vector2 GetCellSize(int side, int cell)
-    {
+    private Vector2 GetCellSize(int side, int cell) {
         RectTransform rect = GetBoard(side).Cells[cell];
         rect.GetWorldCorners(worldCorners);
         Vector2 first = ScreenToParent(RectTransformUtility.WorldToScreenPoint(cellCameras[side], worldCorners[0]));
@@ -729,24 +699,21 @@ public class PirateMazeGameManager : BaseGameManager
         return new Vector2(Vector2.Distance(first, right), Vector2.Distance(first, upper));
     }
 
-    private void AlignView(PooledView view)
-    {
+    private void AlignView(PooledView view) {
         if (view == null || view.Object == null || view.Rect == null || !view.FollowCell) return;
         view.Rect.anchoredPosition = GetCellAnchor(view.Side, view.Cell);
         // 得分道具每次都从预制体恢复尺寸，避免对象池复用和布局刷新覆盖原始宽高。
         view.Rect.sizeDelta = view.PreservePrefabSize ? view.PrefabSize : GetCellSize(view.Side, view.Cell) * view.SizeRatio;
     }
 
-    private void LateUpdate()
-    {
+    private void LateUpdate() {
         if (!configurationValid || Parent == null || !LayoutChanged()) return;
         RefreshCameras();
         for (int i = 0; i < views.Count; i++) AlignView(views[i]);
         CacheLayoutState();
     }
 
-    private bool LayoutChanged()
-    {
+    private bool LayoutChanged() {
         if (screenWidth != Screen.width || screenHeight != Screen.height || parentMatrix != Parent.localToWorldMatrix || parentSize != Parent.rect.size) return true;
         RectTransform[] left = LeftBoard.Cells;
         RectTransform[] right = RightBoard.Cells;
@@ -754,8 +721,7 @@ public class PirateMazeGameManager : BaseGameManager
         return leftFirstPosition != left[0].position || leftLastPosition != left[left.Length - 1].position || rightFirstPosition != right[0].position || rightLastPosition != right[right.Length - 1].position;
     }
 
-    private void CacheLayoutState()
-    {
+    private void CacheLayoutState() {
         screenWidth = Screen.width;
         screenHeight = Screen.height;
         parentMatrix = Parent.localToWorldMatrix;
@@ -770,8 +736,7 @@ public class PirateMazeGameManager : BaseGameManager
         rightLastSize = RightBoard.Cells[RightBoard.Cells.Length - 1].rect.size;
     }
 
-    private IEnumerator PlayEntranceNextFrame(int side, int version, bool animateButtons)
-    {
+    private IEnumerator PlayEntranceNextFrame(int side, int version, bool animateButtons) {
         SideState state = sides[side];
         for (int i = 0; i < views.Count; i++)
         {
@@ -809,8 +774,7 @@ public class PirateMazeGameManager : BaseGameManager
         CacheLayoutState();
     }
 
-    private void CacheButtonWaveOrder()
-    {
+    private void CacheButtonWaveOrder() {
         List<EntranceItem> items = new List<EntranceItem>(8);
         for (int side = 0; side < 2; side++)
         {
@@ -820,16 +784,14 @@ public class PirateMazeGameManager : BaseGameManager
         for (int i = 0; i < items.Count; i++) buttonWaveIndices[items[i].Side, items[i].Action] = i;
     }
 
-    private Sequence CreateBounceTween(RectTransform target, Vector3 scale, float duration)
-    {
+    private Sequence CreateBounceTween(RectTransform target, Vector3 scale, float duration) {
         Sequence bounce = DOTween.Sequence().SetAutoKill(true);
         bounce.Append(target.DOScale(scale * Mathf.Max(1.08f, BouncePeakScale), duration * 0.72f).SetEase(Ease.InOutSine));
         bounce.Append(target.DOScale(scale, duration * 0.28f).SetEase(Ease.OutBack, BackOvershoot));
         return bounce;
     }
 
-    private void FinishEntrance(int side, int version)
-    {
+    private void FinishEntrance(int side, int version) {
         SideState state = sides[side];
         if (version != state.Version) return;
         state.Entrance = null;
@@ -839,8 +801,7 @@ public class PirateMazeGameManager : BaseGameManager
         if (IsGameRunning && !ending) OpenSideQuestionInput(side);
     }
 
-    private void OpenSideQuestionInput(int side)
-    {
+    private void OpenSideQuestionInput(int side) {
         SideState state = sides[side];
         if (!IsGameRunning || ending || !configurationValid || !state.Ready || state.Resolved || state.Map == null) return;
         state.InputEnabled = true;
@@ -849,8 +810,13 @@ public class PirateMazeGameManager : BaseGameManager
 
     private bool CanOperate(int side) => side >= 0 && side < 2 && IsGameRunning && !ending && configurationValid && sides[side].Map != null && sides[side].Ready && sides[side].InputEnabled && !sides[side].Resolved && !sides[side].Busy;
 
-    private void Move(bool left, Vector2Int delta)
-    {
+    private void Move(bool left, Vector2Int delta) {
+        if (!LScreenBuild.IsWall)
+        {
+            int action = delta == Vector2Int.up ? 0 : delta == Vector2Int.down ? 1 : delta == Vector2Int.left ? 2 : 3;
+            if (ReplicaCanInput && (left ? replicaLeftEnabled : replicaRightEnabled)) SubmitLScreenInput(new MazeGameData { Revision = left ? replicaLeftVersion : replicaRightVersion, Side = left ? 0 : 1, Index = action });
+            return;
+        }
         int side = left ? 0 : 1;
         if (!CanOperate(side)) return;
         SideState state = sides[side];
@@ -881,8 +847,7 @@ public class PirateMazeGameManager : BaseGameManager
         motion.Play();
     }
 
-    private float GetFacingAngle(int side, Vector2Int delta)
-    {
+    private float GetFacingAngle(int side, Vector2Int delta) {
         int cell = sides[side].Cell;
         Vector2 direction;
         if (TryNeighbor(cell, delta, out int next)) direction = GetCellAnchor(side, next) - GetCellAnchor(side, cell);
@@ -891,8 +856,7 @@ public class PirateMazeGameManager : BaseGameManager
         return Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
     }
 
-    private void SetShipFacing(int side, Vector2Int delta)
-    {
+    private void SetShipFacing(int side, Vector2Int delta) {
         SideState state = sides[side];
         float angle = GetFacingAngle(side, delta);
         bool mirror = angle > 90f || angle < -90f;
@@ -902,15 +866,13 @@ public class PirateMazeGameManager : BaseGameManager
         state.Ship.Rect.localScale = state.FacingScale;
     }
 
-    private void ApplyMovePosition(int side, int source, int target, float progress)
-    {
+    private void ApplyMovePosition(int side, int source, int target, float progress) {
         SideState state = sides[side];
         if (state.Ship == null || state.Ship.Rect == null) return;
         state.Ship.Rect.anchoredPosition = Vector2.LerpUnclamped(GetCellAnchor(side, source), GetCellAnchor(side, target), progress);
     }
 
-    private void FinishMove(int side, int target, bool moved, int version)
-    {
+    private void FinishMove(int side, int target, bool moved, int version) {
         SideState state = sides[side];
         state.Motion = null;
         state.Busy = false;
@@ -932,8 +894,7 @@ public class PirateMazeGameManager : BaseGameManager
         ReleaseMoveProtection(state);
     }
 
-    private void CollectScoreItem(int side)
-    {
+    private void CollectScoreItem(int side) {
         SideState state = sides[side];
         PooledView coin = state.Coins[state.Cell];
         if (coin == null || coin.Object == null) return;
@@ -946,8 +907,7 @@ public class PirateMazeGameManager : BaseGameManager
         flight.Tween.Play();
     }
 
-    private void AwardScoreItem(ScoreFlight flight)
-    {
+    private void AwardScoreItem(ScoreFlight flight) {
         SideState state = sides[flight.Side];
         if (flight.Awarded || flight.Version != state.Version || !IsGameRunning || flight.View == null || flight.View.Object == null) return;
         flight.Awarded = true;
@@ -955,8 +915,7 @@ public class PirateMazeGameManager : BaseGameManager
         AddSideScore(flight.Side, ItemPoints);
     }
 
-    private void FinishScoreItemFlight(ScoreFlight flight)
-    {
+    private void FinishScoreItemFlight(ScoreFlight flight) {
         SideState state = sides[flight.Side];
         if (!state.ItemFlights.Remove(flight)) return;
         flight.Tween = null;
@@ -964,15 +923,13 @@ public class PirateMazeGameManager : BaseGameManager
         if (flight.Version == state.Version && state.Resolved && state.GoalProtected && state.GoalFlight == null) FinishGoal(flight.Side, flight.Version);
     }
 
-    private void ReleaseScoreItemProtection(ScoreFlight flight)
-    {
+    private void ReleaseScoreItemProtection(ScoreFlight flight) {
         if (!flight.Protected) return;
         flight.Protected = false;
         EndProtectedAction();
     }
 
-    private void CancelScoreItemFlights(SideState state)
-    {
+    private void CancelScoreItemFlights(SideState state) {
         for (int i = state.ItemFlights.Count - 1; i >= 0; i--)
         {
             ScoreFlight flight = state.ItemFlights[i];
@@ -984,8 +941,7 @@ public class PirateMazeGameManager : BaseGameManager
         }
     }
 
-    private void StartScoreBreathing(int side)
-    {
+    private void StartScoreBreathing(int side) {
         PooledView[] coins = sides[side].Coins;
         if (coins == null) return;
         for (int i = 0; i < coins.Length; i++)
@@ -998,21 +954,18 @@ public class PirateMazeGameManager : BaseGameManager
         }
     }
 
-    private void StopBreathing(PooledView view)
-    {
+    private void StopBreathing(PooledView view) {
         if (view == null || view.Breathing == null) return;
         view.Breathing.Kill(false);
         view.Breathing = null;
     }
 
-    private void AddSideScore(int side, int points)
-    {
+    private void AddSideScore(int side, int points) {
         if (side == 0) AddLeftScore(points);
         else AddRightScore(points);
     }
 
-    private void ResolveRound(int side)
-    {
+    private void ResolveRound(int side) {
         SideState state = sides[side];
         if (state.Resolved || !IsGameRunning) return;
         state.Resolved = true;
@@ -1026,15 +979,13 @@ public class PirateMazeGameManager : BaseGameManager
         PlayGoalFlight(side, state.Version);
     }
 
-    private void PlayGoalFlight(int side, int version)
-    {
+    private void PlayGoalFlight(int side, int version) {
         SideState state = sides[side];
         state.GoalFlight = CreateRewardFlight(state.Treasure, side, () => AwardGoal(side, version), () => FinishGoal(side, version));
         state.GoalFlight.Play();
     }
 
-    private Sequence CreateRewardFlight(PooledView view, int side, TweenCallback onArrived, TweenCallback onComplete)
-    {
+    private Sequence CreateRewardFlight(PooledView view, int side, TweenCallback onArrived, TweenCallback onComplete) {
         StopBreathing(view);
         view.FollowCell = false;
         view.Rect.localScale = Vector3.one;
@@ -1053,8 +1004,7 @@ public class PirateMazeGameManager : BaseGameManager
         return flight;
     }
 
-    private void ApplyRewardFlight(PooledView view, int side, Vector2 startScreen, float progress)
-    {
+    private void ApplyRewardFlight(PooledView view, int side, Vector2 startScreen, float progress) {
         if (view == null || view.Rect == null) return;
         RectTransform score = side == 0 ? leftScoreText.rectTransform : rightScoreText.rectTransform;
         Vector2 endScreen = GetScreenCenter(score);
@@ -1064,8 +1014,7 @@ public class PirateMazeGameManager : BaseGameManager
         view.Rect.anchoredPosition = ScreenToParent(screen);
     }
 
-    private void AwardGoal(int side, int version)
-    {
+    private void AwardGoal(int side, int version) {
         SideState state = sides[side];
         if (version != state.Version || !IsGameRunning || !state.Resolved) return;
         PooledView treasure = state.Treasure;
@@ -1075,8 +1024,7 @@ public class PirateMazeGameManager : BaseGameManager
         AddSideScore(side, GoalPoints);
     }
 
-    private void FinishGoal(int side, int version)
-    {
+    private void FinishGoal(int side, int version) {
         SideState state = sides[side];
         if (version != state.Version) return;
         state.GoalFlight = null;
@@ -1086,16 +1034,14 @@ public class PirateMazeGameManager : BaseGameManager
         if (version == state.Version && IsGameRunning && !ending) ScheduleSideNextQuestion(side, version);
     }
 
-    private void ScheduleSideNextQuestion(int side, int version)
-    {
+    private void ScheduleSideNextQuestion(int side, int version) {
         SideState state = sides[side];
         if (!IsGameRunning || ending || version != state.Version) return;
         if (state.NextQuestionRoutine != null) StopCoroutine(state.NextQuestionRoutine);
         state.NextQuestionRoutine = StartCoroutine(SideNextQuestionFlow(side, version));
     }
 
-    private IEnumerator SideNextQuestionFlow(int side, int version)
-    {
+    private IEnumerator SideNextQuestionFlow(int side, int version) {
         yield return new WaitForSeconds(Mathf.Max(0f, NextQuestionInterval));
         SideState state = sides[side];
         if (version != state.Version) yield break;
@@ -1105,15 +1051,13 @@ public class PirateMazeGameManager : BaseGameManager
 
     // 本关不启用StartQuestionTimer，也不使用基类共享的ScheduleNextQuestion。
 
-    protected override void OnGameEndWaitingForActions()
-    {
+    protected override void OnGameEndWaitingForActions() {
         ending = true;
         for (int side = 0; side < 2; side++) sides[side].InputEnabled = false;
         DisableAllButtons();
     }
 
-    private void CacheButtonScales()
-    {
+    private void CacheButtonScales() {
         if (scalesCached) return;
         for (int side = 0; side < 2; side++)
         {
@@ -1127,14 +1071,12 @@ public class PirateMazeGameManager : BaseGameManager
         scalesCached = true;
     }
 
-    private void HideIntroButtons()
-    {
+    private void HideIntroButtons() {
         HideSideButtons(0);
         HideSideButtons(1);
     }
 
-    private void HideSideButtons(int side)
-    {
+    private void HideSideButtons(int side) {
         for (int action = 0; action < 4; action++)
         {
             TouchUIButton button = GetButton(side, action);
@@ -1142,14 +1084,12 @@ public class PirateMazeGameManager : BaseGameManager
         }
     }
 
-    private void RestoreButtonScales()
-    {
+    private void RestoreButtonScales() {
         RestoreSideButtonScales(0);
         RestoreSideButtonScales(1);
     }
 
-    private void RestoreSideButtonScales(int side)
-    {
+    private void RestoreSideButtonScales(int side) {
         if (!scalesCached) return;
         for (int action = 0; action < 4; action++)
         {
@@ -1158,8 +1098,7 @@ public class PirateMazeGameManager : BaseGameManager
         }
     }
 
-    private TouchUIButton GetButton(int side, int action)
-    {
+    private TouchUIButton GetButton(int side, int action) {
         SideBoard board = GetBoard(side);
         if (board == null) return null;
         switch (action)
@@ -1172,8 +1111,7 @@ public class PirateMazeGameManager : BaseGameManager
         }
     }
 
-    private void RefreshSideButtons(int side)
-    {
+    private void RefreshSideButtons(int side) {
         bool enabled = CanOperate(side);
         for (int action = 0; action < 4; action++)
         {
@@ -1182,14 +1120,12 @@ public class PirateMazeGameManager : BaseGameManager
         }
     }
 
-    private void RefreshAllButtons()
-    {
+    private void RefreshAllButtons() {
         RefreshSideButtons(0);
         RefreshSideButtons(1);
     }
 
-    private void DisableAllButtons()
-    {
+    private void DisableAllButtons() {
         for (int side = 0; side < 2; side++)
         {
             for (int action = 0; action < 4; action++)
@@ -1200,8 +1136,7 @@ public class PirateMazeGameManager : BaseGameManager
         }
     }
 
-    private void BindButtons()
-    {
+    private void BindButtons() {
         if (buttonsBound) return;
         if (GetButton(0, 0) != null) GetButton(0, 0).AddListener(OnLeftUp);
         if (GetButton(0, 1) != null) GetButton(0, 1).AddListener(OnLeftDown);
@@ -1214,8 +1149,7 @@ public class PirateMazeGameManager : BaseGameManager
         buttonsBound = true;
     }
 
-    private void UnbindButtons()
-    {
+    private void UnbindButtons() {
         if (!buttonsBound) return;
         if (GetButton(0, 0) != null) GetButton(0, 0).RemoveListener(OnLeftUp);
         if (GetButton(0, 1) != null) GetButton(0, 1).RemoveListener(OnLeftDown);
@@ -1237,8 +1171,7 @@ public class PirateMazeGameManager : BaseGameManager
     private void OnRightLeft() { Move(false, Vector2Int.left); }
     private void OnRightRight() { Move(false, Vector2Int.right); }
 
-    private void CancelSideMotion(int side, bool restorePosition)
-    {
+    private void CancelSideMotion(int side, bool restorePosition) {
         SideState state = sides[side];
         if (state.Motion != null) state.Motion.Kill(false);
         state.Motion = null;
@@ -1252,22 +1185,19 @@ public class PirateMazeGameManager : BaseGameManager
         ReleaseMoveProtection(state);
     }
 
-    private void ReleaseMoveProtection(SideState state)
-    {
+    private void ReleaseMoveProtection(SideState state) {
         if (!state.MoveProtected) return;
         state.MoveProtected = false;
         EndProtectedAction();
     }
 
-    private void ReleaseGoalProtection(SideState state)
-    {
+    private void ReleaseGoalProtection(SideState state) {
         if (!state.GoalProtected) return;
         state.GoalProtected = false;
         EndProtectedAction();
     }
 
-    private void DespawnView(PooledView view)
-    {
+    private void DespawnView(PooledView view) {
         if (view == null || view.Object == null) return;
         StopBreathing(view);
         GameObject instance = view.Object;
@@ -1277,15 +1207,13 @@ public class PirateMazeGameManager : BaseGameManager
         LeanPool.Despawn(instance);
     }
 
-    private void ClearAllQuestions()
-    {
+    private void ClearAllQuestions() {
         configurationValid = false;
         ClearSideQuestion(0);
         ClearSideQuestion(1);
     }
 
-    private void ClearSideQuestion(int side)
-    {
+    private void ClearSideQuestion(int side) {
         SideState state = sides[side];
         state.Version++;
         state.Ready = false;
@@ -1316,8 +1244,9 @@ public class PirateMazeGameManager : BaseGameManager
         RestoreSideButtonScales(side);
     }
 
-    protected override void CleanupGame()
-    {
+    protected override void CleanupGame() {
+        if (replicaEntrance != null) replicaEntrance.Kill();
+        replicaEntrance = null;
         ending = true;
         // 正式结算只停止逻辑和动画，保留场上物体及当前位置。
         for (int side = 0; side < 2; side++) StopSideForSettlement(side);
@@ -1326,8 +1255,7 @@ public class PirateMazeGameManager : BaseGameManager
         RestoreButtonScales();
     }
 
-    private void StopSideForSettlement(int side)
-    {
+    private void StopSideForSettlement(int side) {
         SideState state = sides[side];
         state.Version++;
         state.InputEnabled = false;
@@ -1356,16 +1284,82 @@ public class PirateMazeGameManager : BaseGameManager
         state.GoalProtected = false;
     }
 
-    public override void CancelForSceneExit()
-    {
+    public override void CancelForSceneExit() {
         // 由外部场景控制或base.OnDestroy调用；真正离开场景时才统一回收。
         base.CancelForSceneExit();
         ClearAllQuestions();
     }
 
-    protected override void OnDestroy()
-    {
+    protected override void OnDestroy() {
         UnbindButtons();
         base.OnDestroy();
     }
+    private bool replicaLeftEnabled, replicaRightEnabled;
+    private int replicaLeftVersion, replicaRightVersion;
+    private Sequence replicaEntrance;
+    protected override System.Type LScreenDataType { get { return typeof(MazeGameData); } }
+    protected override LScreenGameData CaptureLScreenState() {
+        return new MazeGameData { LeftVersion = sides[0].Version, RightVersion = sides[1].Version, LeftCell = sides[0].Cell, RightCell = sides[1].Cell, LeftEnabled = CanOperate(0), RightEnabled = CanOperate(1) };
+    }
+
+    protected override void PrepareLScreenReplica() {
+        if (replicaEntrance != null) replicaEntrance.Kill(false);
+        replicaEntrance = null;
+        replicaLeftEnabled = replicaRightEnabled = false;
+        HideLScreenReplicaPresentation();
+        replicaEntrance = DOTween.Sequence().SetUpdate(true).Pause();
+        for (int side = 0; side < 2; side++) for (int action = 0; action < 4; action++)
+        {
+            TouchUIButton button = GetButton(side, action);
+            button.transform.localScale = Vector3.zero;
+            replicaEntrance.Insert((side * 4 + action) * WaveStaggerInterval, CreateBounceTween(button.transform as RectTransform, buttonScales[side, action], ButtonAppearDuration));
+        }
+        int generation = ReplicaPresentationGeneration;
+        replicaEntrance.OnComplete(() => { if (!IsReplicaPresentationCurrent(generation)) return; replicaEntrance = null; ReplicaVisualReady = true; RefreshLScreenReplicaButtons(); });
+        replicaEntrance.Play();
+    }
+
+    protected override void ApplyLScreenState(LScreenGameData value) {
+        MazeGameData data = (MazeGameData)value;
+        replicaLeftEnabled = data.LeftEnabled;
+        replicaRightEnabled = data.RightEnabled;
+        replicaLeftVersion = data.LeftVersion;
+        replicaRightVersion = data.RightVersion;
+        RefreshLScreenReplicaButtons();
+    }
+
+    private void RefreshLScreenReplicaButtons() {
+        for (int side = 0; side < 2; side++) for (int action = 0; action < 4; action++) GetButton(side, action).interactable = ReplicaCanInput && (side == 0 ? replicaLeftEnabled : replicaRightEnabled);
+    }
+
+    protected override void OnLScreenReplicaStarted() { RefreshLScreenReplicaButtons(); }
+    protected override void HandleLScreenInput(LScreenGameData data) {
+        if (data.Side < 0 || data.Side > 1 || data.Revision != sides[data.Side].Version || data.Index < 0 || data.Index > 3) return;
+        Vector2Int[] directions = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+        Move(data.Side == 0, directions[data.Index]);
+    }
+
+    public override void CollectLScreenViews(List<Transform> wall, List<Transform> floor) {
+        LScreenView.Add(wall, Parent);
+        for (int side = 0; side < 2; side++)
+        {
+            SideBoard board = GetBoard(side);
+            foreach (RectTransform cell in board.Cells) LScreenView.Add(wall, cell);
+            for (int action = 0; action < 4; action++) LScreenView.Add(floor, GetButton(side, action));
+        }
+    }
+
+    protected override void OnLScreenReplicaStopped() {
+        replicaLeftEnabled = replicaRightEnabled = false;
+        DisableAllButtons();
+        if (replicaEntrance != null) replicaEntrance.Kill(false);
+        replicaEntrance = null;
+    }
+
+    protected override void HideLScreenReplicaPresentation() {
+        ReplicaVisualReady = false;
+        DisableAllButtons();
+        HideIntroButtons();
+    }
+
 }

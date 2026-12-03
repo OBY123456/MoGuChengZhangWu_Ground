@@ -151,7 +151,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b375c4594fded644f809474d116dda08, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  serverPort: 8061
+  serverPort: 7061
   enableBroadcastDiscovery: 1
   broadcastAddress: 255.255.255.255
   manualServerIp: 
@@ -175,7 +175,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e8da1d6fa28f8740b45f0d94f170c3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  listenPort: 8060
+  listenPort: 7060
   persistAcrossScenes: 1
   clientTimeoutSeconds: 5
   reopenIntervalSeconds: 2

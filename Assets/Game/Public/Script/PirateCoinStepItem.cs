@@ -32,6 +32,8 @@ public class PirateCoinStepItem : BaseTouch
     public int Side { get; private set; }
     public int Revision { get; private set; }
 
+    public int CellIndex { get; set; }
+    public bool IsConsumed { get { return consumed; } }
     private RectTransform rect, cell;
     private Graphic[] graphics;
     private bool[] originalRaycasts;
@@ -43,8 +45,7 @@ public class PirateCoinStepItem : BaseTouch
     private Action finished;
     private bool touchable, consumed;
 
-    protected override void Awake()
-    {
+    protected override void Awake() {
         base.Awake();
         rect = GetComponent<RectTransform>();
         graphics = GetComponentsInChildren<Graphic>(true);
@@ -55,8 +56,7 @@ public class PirateCoinStepItem : BaseTouch
         layout.ignoreLayout = true;
     }
 
-    public void Initialize(PirateCoinStepGameManager owner, RectTransform targetCell, RectTransform prefab, int side, int revision, bool bomb)
-    {
+    public void Initialize(PirateCoinStepGameManager owner, RectTransform targetCell, RectTransform prefab, int side, int revision, bool bomb) {
         Release();
         Owner = owner;
         cell = targetCell;
@@ -81,16 +81,14 @@ public class PirateCoinStepItem : BaseTouch
         SetTouchable(false);
     }
 
-    public void AlignToCell(RectTransform parent)
-    {
+    public void AlignToCell(RectTransform parent) {
         if (rect == null || cell == null || parent == null) return;
         Vector3 center = cell.TransformPoint(cell.rect.center);
         Vector2 screen = RectTransformUtility.WorldToScreenPoint(GetUICamera(cell), center);
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, GetUICamera(parent), out Vector2 local)) rect.localPosition = new Vector3(local.x, local.y, 0f);
     }
 
-    public static Camera GetUICamera(Transform target)
-    {
+    public static Camera GetUICamera(Transform target) {
         Canvas canvas = target.GetComponentInParent<Canvas>();
         if (canvas == null) return null;
         Canvas root = canvas.rootCanvas;
@@ -98,71 +96,61 @@ public class PirateCoinStepItem : BaseTouch
         return root.worldCamera != null ? root.worldCamera : Camera.main;
     }
 
-    public void InsertEntrance(Sequence sequence, float start, float duration)
-    {
+    public void InsertEntrance(Sequence sequence, float start, float duration) {
         sequence.Insert(start, rect.DOScale(normalScale, duration).SetEase(Ease.OutBack, 1.35f).OnComplete(StartIdleEffect));
     }
 
-    private void StartIdleEffect()
-    {
+    private void StartIdleEffect() {
         if (Type == ItemType.炸弹) StartBombSway();
         else StartScoreBreathing();
     }
 
-    private void StartScoreBreathing()
-    {
+    private void StartScoreBreathing() {
         StopScoreBreathing(true);
         if (Type != ItemType.得分道具 || consumed || Owner == null || !isActiveAndEnabled) return;
         scoreBreathing = DOVirtual.Float(0f, Mathf.PI * 2f, Mathf.Max(0.1f, ScoreBreathDuration) * 2f, ApplyScoreBreathing).SetEase(Ease.Linear).SetLoops(-1, LoopType.Restart).SetAutoKill(true).SetRecyclable(false);
         scoreBreathing.Play();
     }
 
-    private void ApplyScoreBreathing(float phase)
-    {
+    private void ApplyScoreBreathing(float phase) {
         if (rect == null) return;
         float weight = (1f - Mathf.Cos(phase)) * 0.5f;
         float scale = 1f + Mathf.Clamp(ScoreBreathAmount, 0f, 0.2f) * weight;
         rect.localScale = normalScale * scale;
     }
 
-    private void StopScoreBreathing(bool restoreScale)
-    {
+    private void StopScoreBreathing(bool restoreScale) {
         if (scoreBreathing != null) scoreBreathing.Kill(false);
         scoreBreathing = null;
         if (restoreScale && rect != null) rect.localScale = normalScale;
     }
 
-    private void StartBombSway()
-    {
+    private void StartBombSway() {
         StopBombSway(true);
         if (Type != ItemType.炸弹 || consumed || Owner == null || !isActiveAndEnabled) return;
         bombSway = DOVirtual.Float(0f, Mathf.PI * 2f, Mathf.Max(0.1f, BombSwayDuration), ApplyBombSway).SetEase(Ease.Linear).SetLoops(-1, LoopType.Restart).SetAutoKill(true).SetRecyclable(false);
         bombSway.Play();
     }
 
-    private void ApplyBombSway(float phase)
-    {
+    private void ApplyBombSway(float phase) {
         if (rect == null) return;
         float angle = Mathf.Sin(phase) * Mathf.Clamp(BombSwayAngle, 0f, 15f);
         rect.localRotation = normalRotation * Quaternion.Euler(0f, 0f, angle);
     }
 
-    private void StopBombSway(bool restoreRotation)
-    {
+    private void StopBombSway(bool restoreRotation) {
         if (bombSway != null) bombSway.Kill(false);
         bombSway = null;
         if (restoreRotation && rect != null) rect.localRotation = normalRotation;
     }
 
-    public void SetTouchable(bool value)
-    {
+    public void SetTouchable(bool value) {
         touchable = value && !consumed;
         if (graphics == null) return;
         for (int i = 0; i < graphics.Length; i++) if (graphics[i] != null) graphics[i].raycastTarget = touchable && originalRaycasts[i];
     }
 
-    public bool TryClaim()
-    {
+    public bool TryClaim() {
         if (!touchable || consumed || !isActiveAndEnabled) return false;
         consumed = true;
         StopBombSway(true);
@@ -171,8 +159,7 @@ public class PirateCoinStepItem : BaseTouch
         return true;
     }
 
-    public override void OnTouch(Vector3 point)
-    {
+    public override void OnTouch(Vector3 point) {
         if (Owner == null || consumed || !touchable || !isActiveAndEnabled) return;
         PirateCoinStepGameManager owner = Owner;
         int id = Revision;
@@ -180,8 +167,7 @@ public class PirateCoinStepItem : BaseTouch
         if (consumed && Owner == owner && Revision == id) base.OnTouch(point);
     }
 
-    public void PlayStep(float duration, float scoreDuration, Action onFinished)
-    {
+    public void PlayStep(float duration, float scoreDuration, Action onFinished) {
         StopScoreBreathing(true);
         finished = onFinished;
         Sequence sequence = DOTween.Sequence().SetAutoKill(true).SetRecyclable(false).Pause();
@@ -193,16 +179,14 @@ public class PirateCoinStepItem : BaseTouch
         sequence.Play();
     }
 
-    private void CompleteStep()
-    {
+    private void CompleteStep() {
         motion = null;
         Action callback = finished;
         finished = null;
         callback?.Invoke();
     }
 
-    public void Freeze()
-    {
+    public void Freeze() {
         SetTouchable(false);
         StopBombSway(false);
         StopScoreBreathing(false);
@@ -211,8 +195,7 @@ public class PirateCoinStepItem : BaseTouch
         if (!consumed && rect != null) rect.localScale = normalScale;
     }
 
-    public void Release()
-    {
+    public void Release() {
         finished = null;
         StopBombSway(true);
         StopScoreBreathing(true);
@@ -221,8 +204,7 @@ public class PirateCoinStepItem : BaseTouch
         cell = null;
     }
 
-    private void OnDisable()
-    {
+    private void OnDisable() {
         StopBombSway(true);
         StopScoreBreathing(true);
         if (motion != null) motion.Kill(false);
@@ -231,8 +213,9 @@ public class PirateCoinStepItem : BaseTouch
         CompleteStep();
     }
 
-    private void OnDestroy()
-    {
+    private void OnDestroy() {
         Release();
     }
+    public void PlayLScreenTouchEffect() { base.OnTouch(transform.position); }
+
 }

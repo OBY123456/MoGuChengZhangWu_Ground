@@ -25,8 +25,7 @@ public class LanguageConfig : ScriptableObject
     /// </summary>
     /// <param name="Key"></param>
     /// <returns></returns>
-    public string GetValue(string Key)
-    {
+    public string GetValue(string Key) {
         string temp = LanguageEN.Find((LanguageKV) => LanguageKV.Key == Key).Value;
         if (!string.IsNullOrEmpty(temp))
             return temp;
@@ -34,9 +33,7 @@ public class LanguageConfig : ScriptableObject
             return Key;
     }
 
-    [Button("复制CopyConfig里面的键值对到LanguageEN")]
-    public void Copy()
-    {
+    [Button("复制CopyConfig里面的键值对到LanguageEN")] public void Copy() {
         if (CopyConfig == null || CopyConfig.LanguageEN == null)
             return;
 

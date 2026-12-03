@@ -51,8 +51,7 @@ public class UDPSend : MonoBehaviour
     private float nextSocketOpenTime;
     private float nextHeartbeatTime;
 
-    private void Awake()
-    {
+    private void Awake() {
         if (Instance != null && Instance != this)
         {
             Destroy(this);
@@ -62,20 +61,17 @@ public class UDPSend : MonoBehaviour
         if (persistAcrossScenes) DontDestroyOnLoad(gameObject);
     }
 
-    private void Start()
-    {
+    private void Start() {
         if (Instance != this) return;
         started = true;
         Init();
     }
 
-    private void OnEnable()
-    {
+    private void OnEnable() {
         if (started && !paused && Instance == this) Init();
     }
 
-    public void Init()
-    {
+    public void Init() {
         if (!Application.isPlaying || !isActiveAndEnabled || paused || socket != null) return;
         Socket newSocket = null;
         try
@@ -96,48 +92,40 @@ public class UDPSend : MonoBehaviour
         }
     }
 
-    public void Send(string value)
-    {
+    public void Send(string value) {
         TrySend(value);
     }
 
-    public void Send(DataClass data)
-    {
+    public void Send(DataClass data) {
         TrySend(data);
     }
 
-    public void Send(ClassEnum classEnum, object data)
-    {
+    public void Send(ClassEnum classEnum, object data) {
         TrySend(classEnum, data);
     }
 
-    public bool SendLatest(string value)
-    {
+    public bool SendLatest(string value) {
         return TrySend(value);
     }
 
-    public bool TrySend(string value)
-    {
+    public bool TrySend(string value) {
         DataClass data;
         return ClassToJson.TryParseEnvelope(value, out data) && TrySend(data);
     }
 
-    public bool TrySend(ClassEnum classEnum, object data)
-    {
+    public bool TrySend(ClassEnum classEnum, object data) {
         return TrySend(ClassToJson.CreateData(classEnum, data));
     }
 
     /// <summary>离线直接跳过；成功仅表示本地发送完成，不代表对方已经执行。</summary>
-    public bool TrySend(DataClass data)
-    {
+    public bool TrySend(DataClass data) {
         if (!IsConnected || !TryGetServerEndpoint(out IPEndPoint endpoint)) return false;
         ClassEnum classEnum;
         if (!ClassToJson.TryGetClassEnum(data, out classEnum) || classEnum == ClassEnum.HeartbeatData) return false;
         return SendData(data, endpoint);
     }
 
-    private void Update()
-    {
+    private void Update() {
         if (Instance != this) return;
         float now = Time.realtimeSinceStartup;
         if (!paused && socket == null && now >= nextSocketOpenTime) Init();
@@ -156,8 +144,7 @@ public class UDPSend : MonoBehaviour
         }
     }
 
-    private bool TryGetServerEndpoint(out IPEndPoint endpoint)
-    {
+    private bool TryGetServerEndpoint(out IPEndPoint endpoint) {
         endpoint = null;
         if (serverPort < 1 || serverPort > 65535) return false;
         string address = manualServerIp;
@@ -172,13 +159,11 @@ public class UDPSend : MonoBehaviour
         return true;
     }
 
-    private bool SendHeartbeat(HeartbeatType type, IPEndPoint endpoint)
-    {
+    private bool SendHeartbeat(HeartbeatType type, IPEndPoint endpoint) {
         return SendData(ClassToJson.CreateData(ClassEnum.HeartbeatData, new HeartbeatData(type)), endpoint);
     }
 
-    private bool SendData(DataClass data, IPEndPoint endpoint)
-    {
+    private bool SendData(DataClass data, IPEndPoint endpoint) {
         if (!IsReady || endpoint == null) return false;
         try
         {
@@ -198,8 +183,7 @@ public class UDPSend : MonoBehaviour
         }
     }
 
-    private void PublishConnectionState()
-    {
+    private void PublishConnectionState() {
         bool connected = IsConnected;
         if (connected == lastConnectionState) return;
         lastConnectionState = connected;
@@ -208,29 +192,25 @@ public class UDPSend : MonoBehaviour
         onConnectionChanged?.Invoke(connected);
     }
 
-    public void SetManualServerIp(string address)
-    {
+    public void SetManualServerIp(string address) {
         manualServerIp = address == null ? string.Empty : address.Trim();
         ForceRediscover();
     }
 
-    public void ForceRediscover()
-    {
+    public void ForceRediscover() {
         // 保留原调用入口，只让下次 Update 立即发出单向发现或心跳。
         nextHeartbeatTime = 0f;
         PublishConnectionState();
     }
 
-    public IEnumerator ResetSocket()
-    {
+    public IEnumerator ResetSocket() {
         StopSocket();
         nextSocketOpenTime = 0f;
         if (!paused) Init();
         yield return null;
     }
 
-    private void StopSocket()
-    {
+    private void StopSocket() {
         Socket oldSocket = socket;
         socket = null;
         if (oldSocket != null)
@@ -241,8 +221,7 @@ public class UDPSend : MonoBehaviour
         PublishConnectionState();
     }
 
-    private void OnApplicationPause(bool pause)
-    {
+    private void OnApplicationPause(bool pause) {
         paused = pause;
         if (pause) StopSocket();
         else if (started && Instance == this) Init();
@@ -251,14 +230,12 @@ public class UDPSend : MonoBehaviour
     private void OnDisable() { StopSocket(); }
     private void OnApplicationQuit() { StopSocket(); }
 
-    private void OnDestroy()
-    {
+    private void OnDestroy() {
         StopSocket();
         if (Instance == this) Instance = null;
     }
 
-    private void OnValidate()
-    {
+    private void OnValidate() {
         serverPort = Mathf.Clamp(serverPort, 1, 65535);
         heartbeatIntervalSeconds = Mathf.Max(0.2f, heartbeatIntervalSeconds);
         discoveryIntervalSeconds = Mathf.Max(0.5f, discoveryIntervalSeconds);

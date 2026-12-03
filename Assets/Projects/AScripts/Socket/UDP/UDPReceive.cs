@@ -45,12 +45,11 @@ public class UDPReceive : MonoBehaviour
     private float lastClientMessageTime;
     private IPEndPoint clientEndpoint;
 
-    private void Awake()
-    {
+    private void Awake() {
         if (Instance != null && Instance != this)
         {
             Debug.LogWarning("[UDPReceive] 已存在投影端实例，移除重复组件。", this);
-            Destroy(gameObject);
+            Destroy(this);
             return;
         }
 
@@ -58,20 +57,17 @@ public class UDPReceive : MonoBehaviour
         if (persistAcrossScenes) DontDestroyOnLoad(gameObject);
     }
 
-    private void Start()
-    {
+    private void Start() {
         if (Instance != this) return;
         started = true;
         Init();
     }
 
-    private void OnEnable()
-    {
+    private void OnEnable() {
         if (started && !paused && Instance == this) Init();
     }
 
-    public void Init()
-    {
+    public void Init() {
         if (!Application.isPlaying || !isActiveAndEnabled || paused || socket != null) return;
         Socket newSocket = null;
 
@@ -101,8 +97,7 @@ public class UDPReceive : MonoBehaviour
         }
     }
 
-    private void ReceiveLoop(Socket activeSocket)
-    {
+    private void ReceiveLoop(Socket activeSocket) {
         byte[] buffer = new byte[ReceiveBufferSize];
 
         while (receiving && ReferenceEquals(socket, activeSocket))
@@ -148,8 +143,7 @@ public class UDPReceive : MonoBehaviour
         }
     }
 
-    private void Update()
-    {
+    private void Update() {
         if (Instance != this) return;
 
         int processed = 0;
@@ -180,12 +174,17 @@ public class UDPReceive : MonoBehaviour
         if (!paused && socket == null && now >= nextOpenTime) Init();
     }
 
-    private void DeliverToGame(DataClass data, IPEndPoint remote)
-    {
+    private void DeliverToGame(DataClass data, IPEndPoint remote) {
         try
         {
             ClassEnum classEnum;
             if (!ClassToJson.TryGetClassEnum(data, out classEnum)) return;
+            if (classEnum == ClassEnum.LScreenPacket)
+            {
+                LScreenPacket packet = ClassToJson.Parse<LScreenPacket>(data.classJson);
+                if (packet != null && AcceptClient(remote) && LScreenLink.Instance != null) LScreenLink.Instance.ReceivePacket(packet);
+                return;
+            }
             if (classEnum == ClassEnum.HeartbeatData)
             {
                 HeartbeatData heartbeat = ClassToJson.Parse<HeartbeatData>(data.classJson);
@@ -203,25 +202,20 @@ public class UDPReceive : MonoBehaviour
         catch (Exception ex) { Debug.LogError("[UDPReceive] 数据解析或游戏事件异常：" + ex, this); }
     }
 
-    private void DispatchToGame<T>(T value, DataClass data, IPEndPoint remote) where T : class
-    {
+    private void DispatchToGame<T>(T value, DataClass data, IPEndPoint remote) where T : class {
         if (value == null || !AcceptClient(remote)) return;
         LastReceivedMessage = ClassToJson.GetJson(data);
-        SceneControl controller = SceneControl.Instance;
-        if (controller == null) return;
         EventParamete eventParamete = new EventParamete();
         eventParamete.AddParameter(value);
         EventManager.TriggerEvent(GenericEventEnumType.Message, typeof(T).Name, eventParamete);
     }
 
-    private void HandleHeartbeat(HeartbeatData heartbeat, IPEndPoint remote)
-    {
+    private void HandleHeartbeat(HeartbeatData heartbeat, IPEndPoint remote) {
         // 单向保活，不发送 Offer、Pong 或其他回应，也不派发游戏事件。
         if (heartbeat.Type == HeartbeatType.Discover || heartbeat.Type == HeartbeatType.Ping) AcceptClient(remote);
     }
 
-    private bool AcceptClient(IPEndPoint remote)
-    {
+    private bool AcceptClient(IPEndPoint remote) {
         if (remote == null) return false;
         if (HasRecentClient && clientEndpoint != null && !remote.Address.Equals(clientEndpoint.Address)) return false;
         clientEndpoint = remote;
@@ -230,8 +224,7 @@ public class UDPReceive : MonoBehaviour
         return true;
     }
 
-    private void ChangeClientConnection(bool online)
-    {
+    private void ChangeClientConnection(bool online) {
         ConnectedClientIp = online && clientEndpoint != null ? clientEndpoint.Address.ToString() : string.Empty;
         if (IsClientConnected == online) return;
         IsClientConnected = online;
@@ -239,14 +232,12 @@ public class UDPReceive : MonoBehaviour
         if (logNetworkState) Debug.Log(online ? "[UDPReceive] 已连接触摸端：" + ConnectedClientIp : "[UDPReceive] 触摸端心跳超时，等待重连。", this);
     }
 
-    private void DisconnectClient()
-    {
+    private void DisconnectClient() {
         ChangeClientConnection(false);
         clientEndpoint = null;
     }
 
-    private void StopSocket(bool reportDisconnected)
-    {
+    private void StopSocket(bool reportDisconnected) {
         receiving = false;
         Socket oldSocket = socket;
         socket = null;
@@ -264,8 +255,7 @@ public class UDPReceive : MonoBehaviour
         if (reportDisconnected) DisconnectClient();
     }
 
-    private void OnApplicationPause(bool pause)
-    {
+    private void OnApplicationPause(bool pause) {
         paused = pause;
         if (pause) StopSocket(true);
         else if (started && Instance == this) Init();
@@ -274,14 +264,12 @@ public class UDPReceive : MonoBehaviour
     private void OnDisable() { StopSocket(true); }
     private void OnApplicationQuit() { StopSocket(true); }
 
-    private void OnDestroy()
-    {
+    private void OnDestroy() {
         StopSocket(true);
         if (Instance == this) Instance = null;
     }
 
-    private void OnValidate()
-    {
+    private void OnValidate() {
         listenPort = Mathf.Clamp(listenPort, 1, 65535);
         clientTimeoutSeconds = Mathf.Max(1f, clientTimeoutSeconds);
         reopenIntervalSeconds = Mathf.Max(0.5f, reopenIntervalSeconds);

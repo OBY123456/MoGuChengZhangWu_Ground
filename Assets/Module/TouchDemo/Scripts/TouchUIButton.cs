@@ -130,30 +130,26 @@ public class TouchUIButton : BaseTouch
 
     public Vector3 LastTouchWorldPoint { get; private set; }
 
-    protected override void Awake()
-    {
+    protected override void Awake() {
         base.Awake();
         if (targetImage == null) targetImage = GetComponent<Image>();
         if (normalSprite == null && targetImage != null) normalSprite = targetImage.sprite;
         RefreshLanguage();
     }
 
-    private void OnEnable()
-    {
+    private void OnEnable() {
         nextAllowedClickTime = 0f;
         RefreshVisual();
     }
 
-    private void OnDisable()
-    {
+    private void OnDisable() {
         StopPressedCoroutine();
         isPressedVisualPlaying = false;
         if (resetVisualOnDisable) RefreshVisual();
     }
 
     /// <summary>Awake 时调用一次；如确需运行时切换，可主动调用。</summary>
-    public void RefreshLanguage()
-    {
+    public void RefreshLanguage() {
         if (targetImage == null) targetImage = GetComponent<Image>();
         bool english = IsEnglishLanguage();
         currentNormalSprite = english && englishNormalSprite != null ? englishNormalSprite : normalSprite;
@@ -165,14 +161,12 @@ public class TouchUIButton : BaseTouch
         if (!isPressedVisualPlaying) RefreshVisual();
     }
 
-    private static bool IsEnglishLanguage()
-    {
+    private static bool IsEnglishLanguage() {
         LanguageManger manager = LanguageManger.Instance;
         return manager != null && manager.GetLanguageType() == LanguageType.英文;
     }
 
-    public override void OnTouch(Vector3 point)
-    {
+    public override void OnTouch(Vector3 point) {
         if (!IsActiveAndInteractable())
         {
             return;
@@ -199,21 +193,18 @@ public class TouchUIButton : BaseTouch
             m_OnClickWithPoint.Invoke(point);
         }
 
-        AudioManager.PlayAudio("按钮音效", null, MTFrame.MTAudio.AudioEnunType.Effset);
+        if (LScreenBuild.IsWall) AudioManager.PlayAudio("按钮音效", null, MTFrame.MTAudio.AudioEnunType.Effset);
     }
 
-    public bool IsActiveAndInteractable()
-    {
+    public bool IsActiveAndInteractable() {
         return m_Interactable && isActiveAndEnabled && gameObject.activeInHierarchy;
     }
 
-    public void SetInteractable(bool value)
-    {
+    public void SetInteractable(bool value) {
         interactable = value;
     }
 
-    public void AddListener(UnityAction callback)
-    {
+    public void AddListener(UnityAction callback) {
         if (callback == null)
         {
             return;
@@ -227,16 +218,14 @@ public class TouchUIButton : BaseTouch
         m_OnClick.AddListener(callback);
     }
 
-    public void RemoveListener(UnityAction callback)
-    {
+    public void RemoveListener(UnityAction callback) {
         if (callback != null && m_OnClick != null)
         {
             m_OnClick.RemoveListener(callback);
         }
     }
 
-    public void RemoveAllListeners()
-    {
+    public void RemoveAllListeners() {
         if (m_OnClick != null)
         {
             m_OnClick.RemoveAllListeners();
@@ -248,13 +237,11 @@ public class TouchUIButton : BaseTouch
         }
     }
 
-    public void InvokeClick()
-    {
+    public void InvokeClick() {
         OnTouch(transform.position);
     }
 
-    protected virtual void PlayPressedVisual()
-    {
+    protected virtual void PlayPressedVisual() {
         StopPressedCoroutine();
 
         isPressedVisualPlaying = true;
@@ -271,8 +258,7 @@ public class TouchUIButton : BaseTouch
         pressedCoroutine = StartCoroutine(RestoreVisualRoutine());
     }
 
-    protected virtual void RefreshVisual()
-    {
+    protected virtual void RefreshVisual() {
         if (targetImage == null) return;
         if (!m_Interactable)
         {
@@ -282,8 +268,7 @@ public class TouchUIButton : BaseTouch
         targetImage.sprite = currentNormalSprite;
     }
 
-    private IEnumerator RestoreVisualRoutine()
-    {
+    private IEnumerator RestoreVisualRoutine() {
         // Pressed Sprite 固定保持 pressedDuration。
         // 在这段时间里，按钮功能即使把 interactable 改成 false，
         // 也不会提前覆盖 Pressed Sprite。
@@ -298,8 +283,7 @@ public class TouchUIButton : BaseTouch
         RefreshVisual();
     }
 
-    private void StopPressedCoroutine()
-    {
+    private void StopPressedCoroutine() {
         if (pressedCoroutine == null)
         {
             return;
@@ -309,8 +293,7 @@ public class TouchUIButton : BaseTouch
         pressedCoroutine = null;
     }
 
-    private void OnValidate()
-    {
+    private void OnValidate() {
         clickInterval = Mathf.Max(0f, clickInterval);
         pressedDuration = Mathf.Max(0f, pressedDuration);
     }

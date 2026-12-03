@@ -14,10 +14,9 @@ public class LanguageManger : MonoSingle<LanguageManger>
 
     private LanguageType languageType;
 
-    protected override void Awake()
-    {
+    protected override void Awake() {
         base.Awake();
-        languageType = LanguageType.英文;
+        languageType = LanguageType.中文;
     }
 
     /// <summary>
@@ -25,8 +24,7 @@ public class LanguageManger : MonoSingle<LanguageManger>
     /// </summary>
     /// <param name="Key"></param>
     /// <returns></returns>
-    public string GetValue(string Key)
-    {
+    public string GetValue(string Key) {
         if (languageConfig == null)
             languageConfig = Resources.Load<LanguageConfig>("Language/LanguageConfig");
 
@@ -36,8 +34,7 @@ public class LanguageManger : MonoSingle<LanguageManger>
         return Key;
     }
 
-    public string GetENValue(string Key)
-    {
+    public string GetENValue(string Key) {
         if (languageConfig == null)
             languageConfig = Resources.Load<LanguageConfig>("Language/LanguageConfig");
 
@@ -48,8 +45,7 @@ public class LanguageManger : MonoSingle<LanguageManger>
     /// 动态文本通过获取语言类型自己赋值
     /// </summary>
     /// <returns></returns>
-    public LanguageType GetLanguageType()
-    {
+    public LanguageType GetLanguageType() {
         if (languageConfig == null)
             languageConfig = Resources.Load<LanguageConfig>("Language/LanguageConfig");
 

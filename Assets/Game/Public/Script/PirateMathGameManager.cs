@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using DG.Tweening;
@@ -66,8 +66,7 @@ public class PirateMathGameManager : BaseGameManager
     private string fullQuestion = "";
     private int previousWrongFirst = -1, previousWrongSecond = -1;
 
-    protected override void Awake()
-    {
+    protected override void Awake() {
         base.Awake();
         CacheButtonScales();
         BindButtons();
@@ -76,33 +75,28 @@ public class PirateMathGameManager : BaseGameManager
         if (QuestionText != null) QuestionText.text = "";
     }
 
-    protected override void PrepareGameForReadyGo()
-    {
+    protected override void PrepareGameForReadyGo() {
         ending = false;
         operations.Clear();
         CreateQuestion();
     }
 
-    protected override bool IsPreparationVisualReady()
-    {
+    protected override bool IsPreparationVisualReady() {
         return entranceReady;
     }
 
-    protected override void InitGame()
-    {
+    protected override void InitGame() {
         if (!prepared) { GameEnd(DetermineResult()); return; }
         if (entranceReady) OpenQuestionInput();
     }
 
-    protected override void CreateNextQuestion()
-    {
+    protected override void CreateNextQuestion() {
         if (!IsGameRunning || ending) return;
         CreateQuestion();
         if (!prepared) GameEnd(DetermineResult());
     }
 
-    private void CreateQuestion()
-    {
+    private void CreateQuestion() {
         revision++;
         KillMathTweens();
         DisableAllButtons();
@@ -133,8 +127,7 @@ public class PirateMathGameManager : BaseGameManager
         PlayEntranceAnimation();
     }
 
-    private void ResetQuestionDisplay()
-    {
+    private void ResetQuestionDisplay() {
         questionTimerRunning = false;
         questionResolved = false;
         questionTimer = Mathf.Max(0.01f, QuestionDuration);
@@ -142,8 +135,7 @@ public class PirateMathGameManager : BaseGameManager
         if (QuestionTimerImage != null) QuestionTimerImage.fillAmount = 1f;
     }
 
-    private bool BuildQuestionPool()
-    {
+    private bool BuildQuestionPool() {
         questionPool.Clear();
         Operation operation = PickNextOperation();
         int hidden = Random.Range(0, 3);
@@ -164,8 +156,7 @@ public class PirateMathGameManager : BaseGameManager
         return questionPool.Count > 0 || Invalid("当前运算规则没有可用题目。");
     }
 
-    private Operation PickNextOperation()
-    {
+    private Operation PickNextOperation() {
         // 每轮仅从尚未使用的运算中随机抽取，四种全部用完才开始新一轮。
         if (operations.Count == 0)
         {
@@ -180,8 +171,7 @@ public class PirateMathGameManager : BaseGameManager
         return operation;
     }
 
-    private MathQuestion SelectQuestion()
-    {
+    private MathQuestion SelectQuestion() {
         // 所有运算共用：先等概率抽答案，再抽算式，避免小答案因算式多而反复出现。
         availableAnswers.Clear();
         for (int i = 0; i < questionPool.Count; i++)
@@ -210,8 +200,7 @@ public class PirateMathGameManager : BaseGameManager
         return questionPool[matchingQuestions[Random.Range(0, matchingQuestions.Count)]];
     }
 
-    private static bool TryCalculate(Operation operation, int first, int second, out int result)
-    {
+    private static bool TryCalculate(Operation operation, int first, int second, out int result) {
         result = 0;
         switch (operation)
         {
@@ -226,8 +215,7 @@ public class PirateMathGameManager : BaseGameManager
         }
     }
 
-    private static string GetSymbol(Operation operation)
-    {
+    private static string GetSymbol(Operation operation) {
         switch (operation)
         {
             case Operation.Addition: return "+";
@@ -238,13 +226,11 @@ public class PirateMathGameManager : BaseGameManager
         }
     }
 
-    private static string FormatNumber(int value)
-    {
+    private static string FormatNumber(int value) {
         return value.ToString(CultureInfo.InvariantCulture);
     }
 
-    private void CreateAnswerOptions()
-    {
+    private void CreateAnswerOptions() {
         distractors.Clear();
         for (int value = Mathf.Max(0, correctAnswer - 5); value <= correctAnswer + 5; value++)
         {
@@ -274,8 +260,7 @@ public class PirateMathGameManager : BaseGameManager
         }
     }
 
-    private static void ShuffleAnswers(int[] answers)
-    {
+    private static void ShuffleAnswers(int[] answers) {
         for (int i = answers.Length - 1; i > 0; i--)
         {
             int index = Random.Range(0, i + 1);
@@ -285,8 +270,7 @@ public class PirateMathGameManager : BaseGameManager
         }
     }
 
-    private void PlayEntranceAnimation()
-    {
+    private void PlayEntranceAnimation() {
         RestoreButtonScales();
         Canvas.ForceUpdateCanvases();
         entranceItems.Clear();
@@ -310,32 +294,33 @@ public class PirateMathGameManager : BaseGameManager
         entranceSequence.Play();
     }
 
-    private Sequence CreateBounceTween(RectTransform target, Vector3 finalScale, float duration)
-    {
+    private Sequence CreateBounceTween(RectTransform target, Vector3 finalScale, float duration) {
         Sequence bounce = DOTween.Sequence().SetAutoKill(true).SetRecyclable(false);
         bounce.Append(target.DOScale(finalScale * Mathf.Max(1f, BouncePeakScale), duration * 0.72f).SetEase(Ease.InOutSine));
         bounce.Append(target.DOScale(finalScale, duration * 0.28f).SetEase(Ease.OutBack, BackOvershoot));
         return bounce;
     }
 
-    private void FinishEntrance(int id)
-    {
+    private void FinishEntrance(int id) {
         if (id != revision || ending) return;
         entranceSequence = null;
         entranceReady = true;
         if (IsGameRunning) OpenQuestionInput();
     }
 
-    private void OpenQuestionInput()
-    {
+    private void OpenQuestionInput() {
         if (!IsGameRunning || ending || !prepared || !entranceReady || changing) return;
         inputEnabled = true;
         StartQuestionTimer();
         RefreshAllButtons();
     }
 
-    private void Choose(bool left, int index)
-    {
+    private void Choose(bool left, int index) {
+        if (!LScreenBuild.IsWall)
+        {
+            if (ReplicaCanInput && index >= 0 && index < 3 && (left ? replicaLeftEnabled : replicaRightEnabled)) SubmitLScreenInput(new MathGameData { Revision = revision, Side = left ? 0 : 1, Index = index });
+            return;
+        }
         if (!IsGameRunning || ending || !inputEnabled || !entranceReady || questionResolved || !questionTimerRunning || GetRemainingTime() <= 0f) return;
         if (index < 0 || index >= 3 || (left ? leftAnswered : rightAnswered)) return;
         int side = left ? 0 : 1;
@@ -351,15 +336,14 @@ public class PirateMathGameManager : BaseGameManager
             else AddRightScore(PointsPerCorrectAnswer);
         }
         TouchUIButton button = GetButton(side, index);
-        PlayAnswerEffect(correct, GetScreenCenter(button.transform as RectTransform));
+        SendLScreenFeedback(new MathGameData { Revision = revision, Side = side, Index = index, Correct = correct });
         PlayAnswerFeedback(side, index);
         RefreshAllButtons();
         if (answerWaitRoutine == null) answerWaitRoutine = StartCoroutine(WaitForAnswers());
         if (leftAnswered && rightAnswered) ResolveQuestion();
     }
 
-    private void PlayAnswerFeedback(int side, int index)
-    {
+    private void PlayAnswerFeedback(int side, int index) {
         Transform target = GetButton(side, index).transform;
         float duration = Mathf.Max(0.01f, AnswerFeedbackDuration);
         int id = revision;
@@ -371,8 +355,7 @@ public class PirateMathGameManager : BaseGameManager
         feedback.Play();
     }
 
-    private IEnumerator WaitForAnswers()
-    {
+    private IEnumerator WaitForAnswers() {
         while (IsGameRunning && (protectedAnswers[0] || protectedAnswers[1]))
         {
             yield return null;
@@ -389,8 +372,7 @@ public class PirateMathGameManager : BaseGameManager
         answerWaitRoutine = null;
     }
 
-    private void ResolveQuestion()
-    {
+    private void ResolveQuestion() {
         if (!IsGameRunning || ending || changing) return;
         changing = true;
         questionResolved = true;
@@ -400,20 +382,17 @@ public class PirateMathGameManager : BaseGameManager
         ScheduleNextQuestion(CreateNextQuestion);
     }
 
-    protected override void OnQuestionTimeout()
-    {
+    protected override void OnQuestionTimeout() {
         ResolveQuestion();
     }
 
-    protected override void OnGameEndWaitingForActions()
-    {
+    protected override void OnGameEndWaitingForActions() {
         ending = true;
         inputEnabled = false;
         DisableAllButtons();
     }
 
-    private void BindButtons()
-    {
+    private void BindButtons() {
         if (buttonsBound) return;
         for (int side = 0; side < 2; side++)
         {
@@ -432,8 +411,7 @@ public class PirateMathGameManager : BaseGameManager
         buttonsBound = true;
     }
 
-    private void UnbindButtons()
-    {
+    private void UnbindButtons() {
         if (!buttonsBound) return;
         for (int side = 0; side < 2; side++)
         {
@@ -447,14 +425,12 @@ public class PirateMathGameManager : BaseGameManager
         buttonsBound = false;
     }
 
-    private TouchUIButton GetButton(int side, int index)
-    {
+    private TouchUIButton GetButton(int side, int index) {
         TouchUIButton[] buttons = side == 0 ? LeftAnswerButtons : RightAnswerButtons;
         return buttons != null && index < buttons.Length ? buttons[index] : null;
     }
 
-    private void CacheButtonScales()
-    {
+    private void CacheButtonScales() {
         for (int side = 0; side < 2; side++)
         {
             for (int index = 0; index < 3; index++)
@@ -466,8 +442,7 @@ public class PirateMathGameManager : BaseGameManager
         }
     }
 
-    private void HideAnswerButtons()
-    {
+    private void HideAnswerButtons() {
         for (int side = 0; side < 2; side++)
         {
             for (int index = 0; index < 3; index++)
@@ -478,8 +453,7 @@ public class PirateMathGameManager : BaseGameManager
         }
     }
 
-    private void RestoreButtonScales()
-    {
+    private void RestoreButtonScales() {
         for (int side = 0; side < 2; side++)
         {
             for (int index = 0; index < 3; index++)
@@ -490,8 +464,7 @@ public class PirateMathGameManager : BaseGameManager
         }
     }
 
-    private void DisableAllButtons()
-    {
+    private void DisableAllButtons() {
         for (int side = 0; side < 2; side++)
         {
             for (int index = 0; index < 3; index++)
@@ -502,8 +475,7 @@ public class PirateMathGameManager : BaseGameManager
         }
     }
 
-    private void RefreshAllButtons()
-    {
+    private void RefreshAllButtons() {
         for (int side = 0; side < 2; side++)
         {
             bool enabled = IsGameRunning && !ending && inputEnabled && !questionResolved && !protectedAnswers[side] && !(side == 0 ? leftAnswered : rightAnswered);
@@ -515,8 +487,7 @@ public class PirateMathGameManager : BaseGameManager
         }
     }
 
-    private static Camera GetUICamera(RectTransform rect)
-    {
+    private static Camera GetUICamera(RectTransform rect) {
         Canvas canvas = rect.GetComponentInParent<Canvas>();
         if (canvas == null) return null;
         Canvas root = canvas.rootCanvas;
@@ -524,13 +495,11 @@ public class PirateMathGameManager : BaseGameManager
         return root.worldCamera != null ? root.worldCamera : Camera.main;
     }
 
-    private static Vector2 GetScreenCenter(RectTransform rect)
-    {
+    private static Vector2 GetScreenCenter(RectTransform rect) {
         return RectTransformUtility.WorldToScreenPoint(GetUICamera(rect), rect.TransformPoint(rect.rect.center));
     }
 
-    private bool ValidateSetup()
-    {
+    private bool ValidateSetup() {
         if (QuestionText == null) return Invalid("请绑定 QuestionText。");
         if (LeftAnswerButtons == null || RightAnswerButtons == null || LeftAnswerButtons.Length != 3 || RightAnswerButtons.Length != 3) return Invalid("左右答案按钮都必须恰好配置3个。");
         HashSet<TouchUIButton> unique = new HashSet<TouchUIButton>();
@@ -549,14 +518,12 @@ public class PirateMathGameManager : BaseGameManager
         return true;
     }
 
-    private bool Invalid(string message)
-    {
+    private bool Invalid(string message) {
         Debug.LogError("数字题：" + message, this);
         return false;
     }
 
-    private void KillMathTweens()
-    {
+    private void KillMathTweens() {
         if (entranceSequence != null) entranceSequence.Kill(false);
         entranceSequence = null;
         for (int side = 0; side < 2; side++)
@@ -568,8 +535,7 @@ public class PirateMathGameManager : BaseGameManager
         answerWaitRoutine = null;
     }
 
-    protected override void CleanupGame()
-    {
+    protected override void CleanupGame() {
         ending = true;
         inputEnabled = false;
         revision++;
@@ -579,15 +545,101 @@ public class PirateMathGameManager : BaseGameManager
         if (QuestionText != null) QuestionText.text = fullQuestion;
     }
 
-    public override void CancelForSceneExit()
-    {
+    public override void CancelForSceneExit() {
         base.CancelForSceneExit();
         protectedAnswers[0] = protectedAnswers[1] = false;
     }
 
-    protected override void OnDestroy()
-    {
+    protected override void OnDestroy() {
         UnbindButtons();
         base.OnDestroy();
     }
+    public override int LScreenRevision { get { return revision; } }
+    protected override System.Type LScreenDataType { get { return typeof(MathGameData); } }
+    protected override LScreenGameData CaptureLScreenState() {
+        return new MathGameData { LeftAnswers = (int[])leftAnswers.Clone(), RightAnswers = (int[])rightAnswers.Clone(), LeftEnabled = IsGameRunning && inputEnabled && !leftAnswered && !protectedAnswers[0] && questionTimerRunning, RightEnabled = IsGameRunning && inputEnabled && !rightAnswered && !protectedAnswers[1] && questionTimerRunning };
+    }
+
+    protected override void PrepareLScreenReplica() {
+        ending = false;
+        changing = false;
+        ReplicaVisualReady = false;
+        KillMathTweens();
+        HideLScreenReplicaPresentation();
+        revision = -1;
+    }
+
+    protected override void ApplyLScreenState(LScreenGameData value) {
+        MathGameData data = (MathGameData)value;
+        if (data.LeftAnswers == null || data.RightAnswers == null || data.LeftAnswers.Length != 3 || data.RightAnswers.Length != 3) return;
+        if (revision != data.Revision)
+        {
+            bool animate = BeginLScreenReplicaQuestionPresentation();
+            revision = data.Revision;
+            ReplicaVisualReady = !animate;
+            KillMathTweens();
+            Sequence sequence = animate ? DOTween.Sequence().SetUpdate(true).Pause() : null;
+            entranceSequence = sequence;
+            for (int side = 0; side < 2; side++)
+            {
+                int[] values = side == 0 ? data.LeftAnswers : data.RightAnswers;
+                for (int i = 0; i < 3; i++)
+                {
+                    TouchUIButton button = GetButton(side, i);
+                    Text label = button.GetComponentInChildren<Text>(true);
+                    if (label != null) label.text = values[i].ToString();
+                    button.transform.localScale = animate ? Vector3.zero : buttonScales[side, i];
+                    if (animate) sequence.Insert((side * 3 + i) * WaveStaggerInterval, CreateBounceTween(button.transform as RectTransform, buttonScales[side, i], ButtonAppearDuration));
+                }
+            }
+            if (animate)
+            {
+                int generation = ReplicaPresentationGeneration;
+                int expectedRevision = LScreenRevision;
+                sequence.OnComplete(() => { if (!IsReplicaPresentationCurrent(generation) || LScreenRevision != expectedRevision) return; entranceSequence = null; ReplicaVisualReady = true; RefreshLScreenReplicaButtons(); });
+                sequence.Play();
+            }
+        }
+        replicaLeftEnabled = data.LeftEnabled;
+        replicaRightEnabled = data.RightEnabled;
+        RefreshLScreenReplicaButtons();
+    }
+
+    private bool replicaLeftEnabled, replicaRightEnabled;
+    private void RefreshLScreenReplicaButtons() {
+        for (int side = 0; side < 2; side++) for (int i = 0; i < 3; i++) GetButton(side, i).interactable = ReplicaCanInput && (side == 0 ? replicaLeftEnabled : replicaRightEnabled);
+    }
+
+    protected override void OnLScreenReplicaStarted() { RefreshLScreenReplicaButtons(); }
+    protected override void HandleLScreenInput(LScreenGameData data) {
+        if (data.Revision == revision && data.Side >= 0 && data.Side < 2) Choose(data.Side == 0, data.Index);
+    }
+
+    protected override void HandleLScreenFeedback(LScreenGameData data) {
+        if (data.Revision != revision || data.Side < 0 || data.Side > 1 || data.Index < 0 || data.Index > 2) return;
+        TouchUIButton button = GetButton(data.Side, data.Index);
+        PlayAnswerEffect(data.Correct, GetScreenCenter(button.transform as RectTransform));
+    }
+
+    public override void CollectLScreenViews(List<Transform> wall, List<Transform> floor) {
+        LScreenView.Add(wall, QuestionText);
+        foreach (TouchUIButton button in LeftAnswerButtons) LScreenView.Add(floor, button);
+        foreach (TouchUIButton button in RightAnswerButtons) LScreenView.Add(floor, button);
+    }
+
+    protected override void OnLScreenReplicaStopped() {
+        inputEnabled = false;
+        ending = true;
+        DisableAllButtons();
+        if (entranceSequence != null) entranceSequence.Kill(false);
+        entranceSequence = null;
+        for (int side = 0; side < feedbackTweens.Length; side++) { if (feedbackTweens[side] != null) feedbackTweens[side].Kill(false); feedbackTweens[side] = null; }
+    }
+
+    protected override void HideLScreenReplicaPresentation() {
+        ReplicaVisualReady = false;
+        DisableAllButtons();
+        HideAnswerButtons();
+    }
+
 }

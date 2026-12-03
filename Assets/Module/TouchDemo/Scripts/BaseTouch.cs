@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Lean.Pool;
 using UnityEngine;
 
@@ -26,13 +26,11 @@ public abstract class BaseTouch : MonoBehaviour
     private static readonly List<EffectSorting> activeEffects = new List<EffectSorting>();
     private static int nextEffectSortingOrder = 1;
 
-    protected virtual void Awake()
-    {
+    protected virtual void Awake() {
         gameObject.layer = LayerMask.NameToLayer("Touch");
     }
 
-    public virtual void OnTouch(Vector3 point)
-    {
+    public virtual void OnTouch(Vector3 point) {
         if (!isActiveAndEnabled || clickEffectPrefab == null) return;
         if (!TryGetEffectPosition(out Vector3 position)) return;
         GameObject effect = LeanPool.Spawn(clickEffectPrefab, position, clickEffectPrefab.transform.rotation, null);
@@ -44,8 +42,7 @@ public abstract class BaseTouch : MonoBehaviour
         if (effectLifeTime > 0f) LeanPool.Despawn(effect, effectLifeTime);
     }
 
-    private static void AssignEffectSortingOrders(GameObject effect)
-    {
+    private static void AssignEffectSortingOrders(GameObject effect) {
         SpriteRenderer[] sprites = effect.GetComponentsInChildren<SpriteRenderer>(true);
         if (sprites.Length == 0) return;
 
@@ -94,8 +91,7 @@ public abstract class BaseTouch : MonoBehaviour
         activeEffects.Add(new EffectSorting { Root = effect, Sprites = sprites });
     }
 
-    private bool TryGetEffectPosition(out Vector3 position)
-    {
+    private bool TryGetEffectPosition(out Vector3 position) {
         position = transform.position;
         RectTransform rect = transform as RectTransform;
         if (rect == null)
@@ -115,8 +111,7 @@ public abstract class BaseTouch : MonoBehaviour
         return true;
     }
 
-    private static Camera GetCanvasCamera(Transform target)
-    {
+    private static Camera GetCanvasCamera(Transform target) {
         Canvas canvas = target.GetComponentInParent<Canvas>();
         if (canvas == null) return null;
         Canvas root = canvas.rootCanvas;

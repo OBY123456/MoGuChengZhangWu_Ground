@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
@@ -69,6 +69,8 @@ public class PirateTreasureMapGameManager : BaseGameManager
         public Transform Target;
         public Vector3 FinalScale;
         public Image Answer;
+        public float ScreenX;
+        public int Order;
     }
 
     private int questionIndex = -1;
@@ -79,34 +81,30 @@ public class PirateTreasureMapGameManager : BaseGameManager
     private Sequence entranceSequence;
     private Coroutine entranceStartRoutine;
 
-    protected override void Awake()
-    {
+    protected override void Awake() {
         base.Awake();
         CacheImageScales();
         BindButtons();
         DisableAllButtons();
-        SetIntroButtonsScaleZero();
+        if (LScreenBuild.IsWall) SetIntroButtonsScaleZero();
+        else HideLScreenReplicaPresentation();
     }
 
-    protected override void Start()
-    {
+    protected override void Start() {
         base.Start();
     }
 
-    protected override void PrepareGameForReadyGo()
-    {
+    protected override void PrepareGameForReadyGo() {
         inputEnabled = false;
         DisableAllButtons();
         CreatePuzzleQuestion();
     }
 
-    protected override bool IsPreparationVisualReady()
-    {
+    protected override bool IsPreparationVisualReady() {
         return entranceReady;
     }
 
-    protected override void InitGame()
-    {
+    protected override void InitGame() {
         if (questionIndex < 0)
         {
             Debug.LogError("藏宝图：没有可用题目，请检查题目和答案资源。", this);
@@ -118,15 +116,14 @@ public class PirateTreasureMapGameManager : BaseGameManager
         if (entranceReady) OpenQuestionInput();
     }
 
-    protected override void CreateNextQuestion()
-    {
+    protected override void CreateNextQuestion() {
         if (!IsGameRunning) return;
         CreatePuzzleQuestion();
         if (questionIndex < 0) GameEnd(DetermineResult());
     }
 
-    private void CreatePuzzleQuestion()
-    {
+    private void CreatePuzzleQuestion() {
+        networkRevision++;
         KillPuzzleTweens();
         entranceReady = false;
         inputEnabled = false;
@@ -170,16 +167,14 @@ public class PirateTreasureMapGameManager : BaseGameManager
         StartEntranceAnimation();
     }
 
-    private void StartEntranceAnimation()
-    {
+    private void StartEntranceAnimation() {
         if (entranceStartRoutine != null || entranceSequence != null) return;
         if (QuestionImage != null) QuestionImage.enabled = true;
         // 此处保持缩小状态可见，等下一帧再开始真正的缩放。
         entranceStartRoutine = StartCoroutine(PlayEntranceNextFrame());
     }
 
-    private IEnumerator PlayEntranceNextFrame()
-    {
+    private IEnumerator PlayEntranceNextFrame() {
         yield return null;
         entranceStartRoutine = null;
         if (!isActiveAndEnabled || questionIndex < 0) yield break;
@@ -236,8 +231,7 @@ public class PirateTreasureMapGameManager : BaseGameManager
         entranceSequence.Play();
     }
 
-    private Sequence CreateBounceTween(Transform target, Vector3 finalScale, float duration)
-    {
+    private Sequence CreateBounceTween(Transform target, Vector3 finalScale, float duration) {
         Sequence bounce = DOTween.Sequence();
         Vector3 peakScale = finalScale * Mathf.Max(1.08f, BouncePeakScale);
         bounce.Append(target.DOScale(peakScale, duration * 0.72f).SetEase(Ease.InOutSine));
@@ -245,8 +239,7 @@ public class PirateTreasureMapGameManager : BaseGameManager
         return bounce;
     }
 
-    private void SetIntroButtonsScaleZero()
-    {
+    private void SetIntroButtonsScaleZero() {
         for (int side = 0; side < 2; side++)
         {
             for (int action = 0; action < 3; action++)
@@ -257,8 +250,7 @@ public class PirateTreasureMapGameManager : BaseGameManager
         }
     }
 
-    private void RestoreButtonScales()
-    {
+    private void RestoreButtonScales() {
         for (int side = 0; side < 2; side++)
         {
             for (int action = 0; action < 3; action++)
@@ -269,23 +261,20 @@ public class PirateTreasureMapGameManager : BaseGameManager
         }
     }
 
-    private void FinishEntrance()
-    {
+    private void FinishEntrance() {
         entranceSequence = null;
         entranceReady = true;
         if (IsGameRunning) OpenQuestionInput();
     }
 
-    private void OpenQuestionInput()
-    {
+    private void OpenQuestionInput() {
         if (!IsGameRunning || !entranceReady) return;
         inputEnabled = true;
         StartQuestionTimer();
         RefreshAllButtons();
     }
 
-    private int PickNextQuestionIndex()
-    {
+    private int PickNextQuestionIndex() {
         if (jigsawQuestionDatas == null) return -1;
         int candidates = 0;
         for (int i = 0; i < jigsawQuestionDatas.Length; i++)
@@ -314,8 +303,7 @@ public class PirateTreasureMapGameManager : BaseGameManager
         return -1;
     }
 
-    private bool IsValidQuestion(int index)
-    {
+    private bool IsValidQuestion(int index) {
         JigsawQuestionData data = jigsawQuestionDatas[index];
         if (data == null || data.QuestionSprite == null) return false;
         if (data.Answers == null || data.Answers.Length < 4) return false;
@@ -327,31 +315,26 @@ public class PirateTreasureMapGameManager : BaseGameManager
         return true;
     }
 
-    private static Vector3 GetEuler(int angle)
-    {
+    private static Vector3 GetEuler(int angle) {
         return new Vector3(0f, 0f, -angle);
     }
 
-    private static bool IsCorrectRotation(int angle)
-    {
+    private static bool IsCorrectRotation(int angle) {
         return (angle % 360 + 360) % 360 == 0;
     }
 
-    private Image GetAnswerImage(int side)
-    {
+    private Image GetAnswerImage(int side) {
         if (AnswerImage == null || side >= AnswerImage.Length) return null;
         return AnswerImage[side];
     }
 
-    private Transform GetAnswerRotationRoot(int side)
-    {
+    private Transform GetAnswerRotationRoot(int side) {
         Image answerImage = GetAnswerImage(side);
         if (answerImage == null) return null;
         return answerImage.transform.parent;
     }
 
-    private void SetAnswerRotation(int side, int angle)
-    {
+    private void SetAnswerRotation(int side, int angle) {
         Image answerImage = GetAnswerImage(side);
         if (answerImage == null) return;
         Transform root = GetAnswerRotationRoot(side);
@@ -364,14 +347,13 @@ public class PirateTreasureMapGameManager : BaseGameManager
         root.localEulerAngles = GetEuler(angle);
     }
 
-    private TouchUIButton GetButton(int side, int action)
-    {
+    private TouchUIButton GetButton(int side, int action) {
         TouchUIButton[] buttons = side == 0 ? LeftBtn : RightBtn;
         return buttons != null && action < buttons.Length ? buttons[action] : null;
     }
 
-    private void ChangeAnswer(int side)
-    {
+    private void ChangeAnswer(int side) {
+        if (!LScreenBuild.IsWall) { SubmitPuzzleAction(side, 0); return; }
         if (!CanOperate(side)) return;
         answerIndices[side] = (answerIndices[side] + 1) % 4;
         answerAngles[side] = Random.Range(1, 4) * 90;
@@ -390,8 +372,8 @@ public class PirateTreasureMapGameManager : BaseGameManager
         sideTweens[side].Play();
     }
 
-    private void RotateAnswer(int side)
-    {
+    private void RotateAnswer(int side) {
+        if (!LScreenBuild.IsWall) { SubmitPuzzleAction(side, 1); return; }
         if (!CanOperate(side)) return;
         Transform rotationRoot = GetAnswerRotationRoot(side);
         if (rotationRoot == null) return;
@@ -407,139 +389,25 @@ public class PirateTreasureMapGameManager : BaseGameManager
         sideTweens[side].Play();
     }
 
-    private void FinishSideTween(int side)
-    {
+    private void FinishSideTween(int side) {
         sideTweens[side] = null;
         sideBusy[side] = false;
         SetAnswerRotation(side, answerAngles[side]);
         RefreshSideButtons(side);
     }
 
-    private void InstallAnswer(int side)
-    {
+    private void InstallAnswer(int side) {
+        if (!LScreenBuild.IsWall) { SubmitPuzzleAction(side, 2); return; }
         if (!CanOperate(side)) return;
-        int submittedIndex = answerIndices[side];
-        int submittedAngle = answerAngles[side];
-        int submittedQuestion = questionIndex;
-        sideBusy[side] = true;
-        RefreshSideButtons(side);
-        BeginProtectedAction();
-
-        float duration = Mathf.Max(0.1f, InstallFlyDuration);
-        Sequence flight = DOTween.Sequence().SetUpdate(true);
-        flight.Pause();
-        Vector2 effectScreen = GetUiScreenPosition(QuestionImage);
-        if (TryCreateFlyingAnswer(side, out RectTransform flyRect, out Vector2 destination, out effectScreen))
-        {
-            Vector3 startingScale = flyRect.localScale;
-            float enlargeTime = duration * 0.32f;
-            flight.Insert(0f, flyRect.DOAnchorPos(destination, duration).SetEase(Ease.InOutSine));
-            flight.Insert(0f, flyRect.DOScale(startingScale * Mathf.Max(1.02f, InstallFlyPeakScale), enlargeTime).SetEase(Ease.OutCubic));
-            flight.Insert(enlargeTime, flyRect.DOScale(Vector3.zero, duration - enlargeTime).SetEase(Ease.InBack));
-        }
-        else
-        {
-            Debug.LogWarning("藏宝图：创建飞行答案失败，请检查脚本父物体是否为 RectTransform。", this);
-            flight.AppendInterval(duration);
-        }
-        Vector2 finalScreen = effectScreen;
-        flight.OnComplete(() => FinishInstallFlight(side, submittedIndex, submittedAngle, submittedQuestion, finalScreen));
-        installTweens[side] = flight;
-        flight.Play();
-    }
-
-    private bool TryCreateFlyingAnswer(int side, out RectTransform flyRect, out Vector2 destination, out Vector2 effectScreen)
-    {
-        flyRect = null;
-        destination = Vector2.zero;
-        effectScreen = GetUiScreenPosition(QuestionImage);
-        Image source = GetAnswerImage(side);
-        if (source == null || QuestionImage == null) return false;
-
-        Transform parent = transform.parent != null ? transform.parent : transform;
-        RectTransform parentRect = parent as RectTransform;
-        if (parentRect == null) return false;
-
-        Vector2 sourceScreen = GetUiScreenPosition(source);
-        Image clone = LeanPool.Spawn(source, Vector3.zero, Quaternion.identity, parent);
-        if (clone == null) return false;
-
-        RectTransform rect = clone.rectTransform;
-        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = source.rectTransform.rect.size;
-        clone.sprite = source.sprite;
-        clone.color = source.color;
-        clone.raycastTarget = false;
-        clone.enabled = true;
-        Graphic[] graphics = clone.GetComponentsInChildren<Graphic>(true);
-        for (int i = 0; i < graphics.Length; i++) graphics[i].raycastTarget = false;
-
-        Camera camera = GetUiCamera(clone);
-        bool foundStart = RectTransformUtility.ScreenPointToLocalPointInRectangle(parentRect, sourceScreen, camera, out Vector2 startLocal);
-        bool foundTarget = RectTransformUtility.ScreenPointToLocalPointInRectangle(parentRect, effectScreen, camera, out Vector2 targetLocal);
-        if (!foundStart || !foundTarget)
-        {
-            LeanPool.Despawn(clone.gameObject);
-            return false;
-        }
-
-        Vector3 sourceScale = source.rectTransform.lossyScale;
-        Vector3 parentScale = parentRect.lossyScale;
-        rect.localScale = new Vector3(SafeScaleRatio(sourceScale.x, parentScale.x), SafeScaleRatio(sourceScale.y, parentScale.y), 1f);
-        // 保留源答案包含父物体旋转后的世界朝向。
-        rect.rotation = source.rectTransform.rotation;
-        rect.anchoredPosition = startLocal - parentRect.rect.center;
-        rect.SetAsLastSibling();
-        destination = targetLocal - parentRect.rect.center;
-        flyingAnswers[side] = clone.gameObject;
-        flyRect = rect;
-        return true;
-    }
-
-    private static float SafeScaleRatio(float value, float divisor)
-    {
-        return Mathf.Abs(divisor) < 0.0001f ? value : value / divisor;
-    }
-
-    private static Camera GetUiCamera(Image image)
-    {
-        Canvas canvas = image != null ? image.canvas : null;
-        if (canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay) return null;
-        return canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
-    }
-
-    private static Vector2 GetUiScreenPosition(Image image)
-    {
-        if (image == null) return Vector2.zero;
-        RectTransform rect = image.rectTransform;
-        return RectTransformUtility.WorldToScreenPoint(GetUiCamera(image), rect.TransformPoint(rect.rect.center));
-    }
-
-    private void FinishInstallFlight(int side, int submittedIndex, int submittedAngle, int submittedQuestion, Vector2 effectScreen)
-    {
-        installTweens[side] = null;
-        GameObject flying = flyingAnswers[side];
-        flyingAnswers[side] = null;
-        if (flying != null)
-        {
-            Image cloneImage = flying.GetComponent<Image>();
-            if (cloneImage != null) effectScreen = GetUiScreenPosition(cloneImage);
-            LeanPool.Despawn(flying);
-        }
-
-        // 飞行动画完成、UI 回收后才判断正误，过期的题目绝不重复计分。
-        bool validQuestion = IsGameRunning && submittedQuestion == questionIndex && submittedQuestion >= 0 && jigsawQuestionDatas != null && submittedQuestion < jigsawQuestionDatas.Length && IsValidQuestion(submittedQuestion);
-        bool correct = validQuestion && submittedIndex == jigsawQuestionDatas[submittedQuestion].Answer && IsCorrectRotation(submittedAngle);
-        if (validQuestion) PlayAnswerEffect(correct, effectScreen);
+        bool correct = answerIndices[side] == jigsawQuestionDatas[questionIndex].Answer && IsCorrectRotation(answerAngles[side]);
+        PlayAnswerEffect(correct, GetUiScreenPosition(QuestionImage));
+        SendLScreenFeedback(new PuzzleGameData { Revision = networkRevision, Side = side, Index = 2, Correct = correct });
         if (correct)
         {
             sideSolved[side] = true;
             if (side == 0) AddLeftScore(PointsPerCorrectAnswer);
             else AddRightScore(PointsPerCorrectAnswer);
         }
-
-        sideBusy[side] = false;
         RefreshSideButtons(side);
         if (sideSolved[0] && sideSolved[1] && !questionResolved)
         {
@@ -548,19 +416,34 @@ public class PirateTreasureMapGameManager : BaseGameManager
             DisableAllButtons();
             SchedulePuzzleQuestion();
         }
-        EndProtectedAction();
     }
 
-    private bool CanOperate(int side)
-    {
+
+
+
+
+    private static Camera GetUiCamera(Image image) {
+        Canvas canvas = image != null ? image.canvas : null;
+        if (canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay) return null;
+        return canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
+    }
+
+    private static Vector2 GetUiScreenPosition(Image image) {
+        if (image == null) return Vector2.zero;
+        RectTransform rect = image.rectTransform;
+        return RectTransformUtility.WorldToScreenPoint(GetUiCamera(image), rect.TransformPoint(rect.rect.center));
+    }
+
+
+
+    private bool CanOperate(int side) {
         if (!IsGameRunning || !inputEnabled) return false;
         if (questionResolved || !questionTimerRunning) return false;
         if (side < 0 || side > 1) return false;
         return !sideSolved[side] && !sideBusy[side];
     }
 
-    protected override void OnQuestionTimeout()
-    {
+    protected override void OnQuestionTimeout() {
         // 先锁定答题，但已经飞出去的答案必须飞完才能判定及切题。
         inputEnabled = false;
         for (int side = 0; side < 2; side++)
@@ -574,21 +457,18 @@ public class PirateTreasureMapGameManager : BaseGameManager
         SchedulePuzzleQuestion();
     }
 
-    private void SchedulePuzzleQuestion()
-    {
+    private void SchedulePuzzleQuestion() {
         // 切题协程会先停止计时并刷新 UI，再等待切题间隔。
         questionTimer = Mathf.Max(0.01f, QuestionDuration);
         ScheduleNextQuestion(CreateNextQuestion);
     }
 
-    protected override void OnGameEndWaitingForActions()
-    {
+    protected override void OnGameEndWaitingForActions() {
         inputEnabled = false;
         DisableAllButtons();
     }
 
-    private void RefreshSideButtons(int side)
-    {
+    private void RefreshSideButtons(int side) {
         bool enable = CanOperate(side);
         for (int action = 0; action < 3; action++)
         {
@@ -597,14 +477,12 @@ public class PirateTreasureMapGameManager : BaseGameManager
         }
     }
 
-    private void RefreshAllButtons()
-    {
+    private void RefreshAllButtons() {
         RefreshSideButtons(0);
         RefreshSideButtons(1);
     }
 
-    private void DisableAllButtons()
-    {
+    private void DisableAllButtons() {
         for (int side = 0; side < 2; side++)
         {
             for (int action = 0; action < 3; action++)
@@ -615,8 +493,7 @@ public class PirateTreasureMapGameManager : BaseGameManager
         }
     }
 
-    private void CacheImageScales()
-    {
+    private void CacheImageScales() {
         if (scalesCached) return;
         if (QuestionImage != null) questionScale = QuestionImage.rectTransform.localScale;
         for (int side = 0; side < 2; side++)
@@ -633,8 +510,7 @@ public class PirateTreasureMapGameManager : BaseGameManager
         scalesCached = true;
     }
 
-    private void RestoreAnswerScales()
-    {
+    private void RestoreAnswerScales() {
         for (int side = 0; side < 2; side++)
         {
             Transform answerRoot = GetAnswerRotationRoot(side);
@@ -642,8 +518,7 @@ public class PirateTreasureMapGameManager : BaseGameManager
         }
     }
 
-    private void BindButtons()
-    {
+    private void BindButtons() {
         if (buttonsBound) return;
         AddButtonListener(0, 0, OnLeftChange);
         AddButtonListener(0, 1, OnLeftRotate);
@@ -654,20 +529,17 @@ public class PirateTreasureMapGameManager : BaseGameManager
         buttonsBound = true;
     }
 
-    private void AddButtonListener(int side, int action, UnityEngine.Events.UnityAction callback)
-    {
+    private void AddButtonListener(int side, int action, UnityEngine.Events.UnityAction callback) {
         TouchUIButton button = GetButton(side, action);
         if (button != null) button.AddListener(callback);
     }
 
-    private void RemoveButtonListener(int side, int action, UnityEngine.Events.UnityAction callback)
-    {
+    private void RemoveButtonListener(int side, int action, UnityEngine.Events.UnityAction callback) {
         TouchUIButton button = GetButton(side, action);
         if (button != null) button.RemoveListener(callback);
     }
 
-    private void UnbindButtons()
-    {
+    private void UnbindButtons() {
         if (!buttonsBound) return;
         RemoveButtonListener(0, 0, OnLeftChange);
         RemoveButtonListener(0, 1, OnLeftRotate);
@@ -685,8 +557,7 @@ public class PirateTreasureMapGameManager : BaseGameManager
     private void OnRightRotate() { RotateAnswer(1); }
     private void OnRightInstall() { InstallAnswer(1); }
 
-    private void KillPuzzleTweens()
-    {
+    private void KillPuzzleTweens() {
         if (entranceStartRoutine != null) StopCoroutine(entranceStartRoutine);
         entranceStartRoutine = null;
         if (entranceSequence != null) entranceSequence.Kill();
@@ -699,8 +570,7 @@ public class PirateTreasureMapGameManager : BaseGameManager
         RestoreAnswerScales();
     }
 
-    protected override void CleanupGame()
-    {
+    protected override void CleanupGame() {
         inputEnabled = false;
         KillPuzzleTweens();
         CancelInstallFlights();
@@ -708,8 +578,7 @@ public class PirateTreasureMapGameManager : BaseGameManager
         DisableAllButtons();
     }
 
-    private void CancelInstallFlights()
-    {
+    private void CancelInstallFlights() {
         for (int side = 0; side < 2; side++)
         {
             if (installTweens[side] != null) installTweens[side].Kill();
@@ -720,9 +589,171 @@ public class PirateTreasureMapGameManager : BaseGameManager
         }
     }
 
-    protected override void OnDestroy()
-    {
+    protected override void OnDestroy() {
         UnbindButtons();
         base.OnDestroy();
     }
+    private int networkRevision;
+    private readonly bool[] replicaAllowed = new bool[2];
+    public override int LScreenRevision { get { return networkRevision; } }
+    protected override System.Type LScreenDataType { get { return typeof(PuzzleGameData); } }
+    protected override LScreenGameData CaptureLScreenState() {
+        return new PuzzleGameData { QuestionIndex = questionIndex, AnswerIndices = (int[])answerIndices.Clone(), AnswerAngles = (int[])answerAngles.Clone(), Enabled = new bool[] { CanOperate(0), CanOperate(1) }, Solved = (bool[])sideSolved.Clone() };
+    }
+
+    protected override void PrepareLScreenReplica() {
+        CleanupGame();
+        networkRevision = -1;
+        questionIndex = -1;
+        HideLScreenReplicaPresentation();
+    }
+
+    protected override void ApplyLScreenState(LScreenGameData value) {
+        PuzzleGameData data = (PuzzleGameData)value;
+        if (!IsValidReplicaQuestion(data)) return;
+        bool changed = networkRevision != data.Revision;
+        if (changed)
+        {
+            bool animate = BeginLScreenReplicaQuestionPresentation();
+            CleanupGame();
+            networkRevision = data.Revision;
+            questionIndex = data.QuestionIndex;
+            ReplicaVisualReady = !animate;
+            Sequence sequence = animate ? DOTween.Sequence().SetUpdate(true).Pause() : null;
+            entranceSequence = sequence;
+            entranceItems.Clear();
+            // 先恢复最终尺寸以测量真实屏幕位置，再统一从零缩放入场。
+            for (int side = 0; side < 2; side++)
+            {
+                Image image = GetAnswerImage(side);
+                answerIndices[side] = data.AnswerIndices[side];
+                answerAngles[side] = data.AnswerAngles[side];
+                image.sprite = jigsawQuestionDatas[questionIndex].Answers[answerIndices[side]];
+                image.enabled = true;
+                SetAnswerRotation(side, answerAngles[side]);
+                Transform root = GetAnswerRotationRoot(side);
+                root.localScale = answerScales[side];
+                entranceItems.Add(new EntranceItem { Target = root, FinalScale = answerScales[side], Answer = image, Order = side == 0 ? 3 : 4 });
+                for (int action = 0; action < 3; action++)
+                {
+                    Transform button = GetButton(side, action).transform;
+                    button.localScale = buttonScales[side, action];
+                    entranceItems.Add(new EntranceItem { Target = button, FinalScale = buttonScales[side, action], Order = side == 0 ? action : 7 - action });
+                }
+            }
+            Canvas.ForceUpdateCanvases();
+            for (int i = 0; i < entranceItems.Count; i++)
+            {
+                EntranceItem item = entranceItems[i];
+                item.ScreenX = GetReplicaEntranceScreenX(item.Answer != null ? item.Answer.transform : item.Target);
+                entranceItems[i] = item;
+            }
+            entranceItems.Sort((a, b) => a.ScreenX != b.ScreenX ? a.ScreenX.CompareTo(b.ScreenX) : a.Order.CompareTo(b.Order));
+            float stagger = Mathf.Max(0f, WaveStaggerInterval);
+            for (int i = 0; i < entranceItems.Count; i++)
+            {
+                EntranceItem item = entranceItems[i];
+                item.Target.localScale = animate ? Vector3.zero : item.FinalScale;
+                float duration = Mathf.Max(0.01f, item.Answer != null ? AnswerAppearDuration : ButtonAppearDuration);
+                if (animate) sequence.Insert(i * stagger, CreateBounceTween(item.Target, item.FinalScale, duration));
+            }
+            if (animate)
+            {
+                int generation = ReplicaPresentationGeneration;
+                int expectedRevision = LScreenRevision;
+                sequence.OnComplete(() => { if (!IsReplicaPresentationCurrent(generation) || LScreenRevision != expectedRevision) return; entranceSequence = null; ReplicaVisualReady = true; RefreshLScreenReplicaButtons(); });
+                sequence.Play();
+            }
+        }
+        for (int side = 0; side < 2; side++)
+        {
+            replicaAllowed[side] = data.Enabled[side];
+            sideSolved[side] = data.Solved[side];
+            if (!changed && (answerIndices[side] != data.AnswerIndices[side] || answerAngles[side] != data.AnswerAngles[side]))
+            {
+                bool differentPiece = answerIndices[side] != data.AnswerIndices[side];
+                answerIndices[side] = data.AnswerIndices[side];
+                int previous = answerAngles[side];
+                answerAngles[side] = data.AnswerAngles[side];
+                Image image = GetAnswerImage(side);
+                image.sprite = jigsawQuestionDatas[questionIndex].Answers[answerIndices[side]];
+                Transform root = GetAnswerRotationRoot(side);
+                if (sideTweens[side] != null) sideTweens[side].Kill();
+                if (differentPiece)
+                {
+                    SetAnswerRotation(side, answerAngles[side]);
+                    root.localScale = answerScales[side] * AppearStartScale;
+                    int captured = side;
+                    sideTweens[side] = CreateBounceTween(root, answerScales[side], AnswerSwitchDuration).OnComplete(() => { sideTweens[captured] = null; RefreshLScreenReplicaButtons(); });
+                }
+                else
+                {
+                    int next = answerAngles[side] == 0 && previous == 270 ? 360 : answerAngles[side];
+                    int captured = side;
+                    sideTweens[side] = root.DOLocalRotate(GetEuler(next), AnswerRotateDuration, RotateMode.FastBeyond360).OnComplete(() => { sideTweens[captured] = null; SetAnswerRotation(captured, answerAngles[captured]); RefreshLScreenReplicaButtons(); });
+                }
+            }
+        }
+        RefreshLScreenReplicaButtons();
+    }
+
+    private bool IsValidReplicaQuestion(PuzzleGameData data) {
+        if (data.QuestionIndex < 0 || jigsawQuestionDatas == null || data.QuestionIndex >= jigsawQuestionDatas.Length || !IsValidQuestion(data.QuestionIndex)) return false;
+        if (data.AnswerIndices == null || data.AnswerAngles == null || data.Enabled == null || data.Solved == null || data.AnswerIndices.Length != 2 || data.AnswerAngles.Length != 2 || data.Enabled.Length != 2 || data.Solved.Length != 2) return false;
+        return data.AnswerIndices[0] >= 0 && data.AnswerIndices[0] < 4 && data.AnswerIndices[1] >= 0 && data.AnswerIndices[1] < 4;
+    }
+
+    private void RefreshLScreenReplicaButtons() {
+        for (int side = 0; side < 2; side++) for (int action = 0; action < 3; action++) GetButton(side, action).interactable = ReplicaCanInput && replicaAllowed[side] && !sideSolved[side] && sideTweens[side] == null;
+    }
+
+    private void SubmitPuzzleAction(int side, int action) {
+        if (!ReplicaCanInput || side < 0 || side > 1 || !replicaAllowed[side] || sideSolved[side] || sideTweens[side] != null) return;
+        SubmitLScreenInput(new PuzzleGameData { Revision = networkRevision, Side = side, Index = action });
+    }
+
+    protected override void OnLScreenReplicaStarted() { RefreshLScreenReplicaButtons(); }
+    protected override void HandleLScreenInput(LScreenGameData data) {
+        if (data.Revision != networkRevision || data.Side < 0 || data.Side > 1) return;
+        if (data.Index == 0) ChangeAnswer(data.Side);
+        if (data.Index == 1) RotateAnswer(data.Side);
+        if (data.Index == 2) InstallAnswer(data.Side);
+    }
+
+    protected override void HandleLScreenFeedback(LScreenGameData data) {
+        if (data.Revision != networkRevision || data.Side < 0 || data.Side > 1) return;
+        PlayAnswerEffect(data.Correct, GetUiScreenPosition(GetAnswerImage(data.Side)));
+    }
+
+    public override void CollectLScreenViews(List<Transform> wall, List<Transform> floor) {
+        LScreenView.Add(wall, QuestionImage);
+        foreach (Image image in AnswerImage) LScreenView.Add(floor, image != null ? image.transform.parent : null);
+        foreach (TouchUIButton button in LeftBtn) LScreenView.Add(floor, button);
+        foreach (TouchUIButton button in RightBtn) LScreenView.Add(floor, button);
+    }
+
+    private static float GetReplicaEntranceScreenX(Transform target) {
+        RectTransform rect = target as RectTransform;
+        Canvas canvas = target.GetComponentInParent<Canvas>();
+        Canvas root = canvas != null ? canvas.rootCanvas : null;
+        Camera camera = root == null || root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera != null ? root.worldCamera : Camera.main;
+        Vector3 center = rect != null ? rect.TransformPoint(rect.rect.center) : target.position;
+        return RectTransformUtility.WorldToScreenPoint(camera, center).x;
+    }
+
+    protected override void OnLScreenReplicaStopped() {
+        inputEnabled = false;
+        DisableAllButtons();
+        if (entranceSequence != null) entranceSequence.Kill(false);
+        entranceSequence = null;
+        for (int side = 0; side < 2; side++) { if (sideTweens[side] != null) sideTweens[side].Kill(false); sideTweens[side] = null; }
+    }
+
+    protected override void HideLScreenReplicaPresentation() {
+        ReplicaVisualReady = false;
+        DisableAllButtons();
+        SetIntroButtonsScaleZero();
+        for (int side = 0; side < 2; side++) { Transform root = GetAnswerRotationRoot(side); if (root != null) root.localScale = Vector3.zero; }
+    }
+
 }

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Lean.Pool;
 using OBYTouch;
 using UnityEngine;
@@ -31,8 +31,7 @@ public class ClickManager : MonoBehaviour
 
         public TouchPointCache() { }
 
-        public TouchPointCache(Vector2 point, float time)
-        {
+        public TouchPointCache(Vector2 point, float time) {
             this.point = point;
             this.time = time;
         }
@@ -86,8 +85,7 @@ public class ClickManager : MonoBehaviour
     private int touchLayer = -1;
     private int touchLayerMask;
 
-    private void Awake()
-    {
+    private void Awake() {
         mainCamera = Camera.main;
         touchLayer = LayerMask.NameToLayer(TouchLayerName);
 
@@ -101,14 +99,12 @@ public class ClickManager : MonoBehaviour
         touchLayerMask = 1 << touchLayer;
     }
 
-    private void OnEnable()
-    {
+    private void OnEnable() {
         ClickEvent.clickevent -= RTuioOnCursorAddedEvent;
         ClickEvent.clickevent += RTuioOnCursorAddedEvent;
     }
 
-    private void OnDisable()
-    {
+    private void OnDisable() {
         ClickEvent.clickevent -= RTuioOnCursorAddedEvent;
 
         lock (tuioQueueLock)
@@ -117,16 +113,14 @@ public class ClickManager : MonoBehaviour
         }
     }
 
-    private void RTuioOnCursorAddedEvent(Vector3 point)
-    {
+    private void RTuioOnCursorAddedEvent(Vector3 point) {
         lock (tuioQueueLock)
         {
             tuioQueue.Enqueue(point);
         }
     }
 
-    private void Update()
-    {
+    private void Update() {
         timer += Time.unscaledDeltaTime;
 
         if (timer < interval)
@@ -153,8 +147,7 @@ public class ClickManager : MonoBehaviour
         }
     }
 
-    private int ProcessTuioQueue()
-    {
+    private int ProcessTuioQueue() {
         int processedCount = 0;
         int maxCount = maxTuioProcessPerFrame <= 0 ? int.MaxValue : maxTuioProcessPerFrame;
 
@@ -179,8 +172,7 @@ public class ClickManager : MonoBehaviour
         return processedCount;
     }
 
-    private void RemoveOldTouchPoints(float now)
-    {
+    private void RemoveOldTouchPoints(float now) {
         for (int i = touchPointCaches.Count - 1; i >= 0; i--)
         {
             if (now - touchPointCaches[i].time >= touchInterval)
@@ -190,8 +182,7 @@ public class ClickManager : MonoBehaviour
         }
     }
 
-    private void Click(Vector3 newPoint)
-    {
+    private void Click(Vector3 newPoint) {
         float now = Time.unscaledTime;
         Vector2 screenPoint = new Vector2(newPoint.x, newPoint.y);
 
@@ -209,8 +200,7 @@ public class ClickManager : MonoBehaviour
         TriggerClickEffect(screenPoint);
     }
 
-    private void TriggerClickEffect(Vector2 screenPoint)
-    {
+    private void TriggerClickEffect(Vector2 screenPoint) {
         switch (clickEffectType)
         {
             case ClickEffectType.ObjectOnly:
@@ -228,8 +218,7 @@ public class ClickManager : MonoBehaviour
         }
     }
 
-    private bool TryGetTouchTarget(Vector2 screenPoint, out BaseTouch baseTouch, out Vector3 hitWorldPoint)
-    {
+    private bool TryGetTouchTarget(Vector2 screenPoint, out BaseTouch baseTouch, out Vector3 hitWorldPoint) {
         baseTouch = null;
         hitWorldPoint = Vector3.zero;
 
@@ -250,8 +239,7 @@ public class ClickManager : MonoBehaviour
         }
     }
 
-    private bool TryGetUGUITouchTarget(Vector2 screenPoint, out BaseTouch baseTouch, out Vector3 hitWorldPoint)
-    {
+    private bool TryGetUGUITouchTarget(Vector2 screenPoint, out BaseTouch baseTouch, out Vector3 hitWorldPoint) {
         baseTouch = null;
         hitWorldPoint = Vector3.zero;
 
@@ -285,8 +273,7 @@ public class ClickManager : MonoBehaviour
         return false;
     }
 
-    private bool TryGetUGUITouchTarget(Vector2 screenPoint, out BaseTouch baseTouch)
-    {
+    private bool TryGetUGUITouchTarget(Vector2 screenPoint, out BaseTouch baseTouch) {
         baseTouch = null;
         EventSystem eventSystem = EventSystem.current;
 
@@ -320,8 +307,7 @@ public class ClickManager : MonoBehaviour
         return false;
     }
 
-    private bool TryGet3DTouchTarget(Vector2 screenPoint, out BaseTouch baseTouch, out Vector3 hitWorldPoint)
-    {
+    private bool TryGet3DTouchTarget(Vector2 screenPoint, out BaseTouch baseTouch, out Vector3 hitWorldPoint) {
         baseTouch = null;
         hitWorldPoint = Vector3.zero;
 
@@ -347,8 +333,7 @@ public class ClickManager : MonoBehaviour
         return baseTouch != null;
     }
 
-    private BaseTouch FindBaseTouchOnTouchLayer(GameObject hitObject)
-    {
+    private BaseTouch FindBaseTouchOnTouchLayer(GameObject hitObject) {
         Transform current = hitObject != null ? hitObject.transform : null;
 
         while (current != null)
@@ -369,8 +354,7 @@ public class ClickManager : MonoBehaviour
         return null;
     }
 
-    private Vector3 GetTargetWorldPosition(BaseTouch target)
-    {
+    private Vector3 GetTargetWorldPosition(BaseTouch target) {
         RectTransform rectTransform = target.transform as RectTransform;
 
         if (rectTransform == null)
@@ -397,8 +381,7 @@ public class ClickManager : MonoBehaviour
         return ScreenPointToWorldPosition(targetScreenPoint);
     }
 
-    private Vector3 ScreenPointToWorldPosition(Vector2 screenPoint)
-    {
+    private Vector3 ScreenPointToWorldPosition(Vector2 screenPoint) {
         Camera camera = GetMainCamera();
 
         if (camera == null)
@@ -419,8 +402,7 @@ public class ClickManager : MonoBehaviour
         return camera.ScreenToWorldPoint(new Vector3(screenPoint.x, screenPoint.y, distance));
     }
 
-    private void SpawnEffect(Vector3 worldPosition)
-    {
+    private void SpawnEffect(Vector3 worldPosition) {
         if (clickEffectPrefab == null)
         {
             Debug.LogWarning($"[{nameof(ClickManager)}] 没有设置点击特效预制体。", this);
@@ -436,8 +418,7 @@ public class ClickManager : MonoBehaviour
         }
     }
 
-    private Camera GetMainCamera()
-    {
+    private Camera GetMainCamera() {
         if (mainCamera == null)
         {
             mainCamera = Camera.main;

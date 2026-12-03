@@ -21,6 +21,7 @@ public class EndPanel : MonoBehaviour
     {
         get
         {
+            if (!LScreenBuild.IsWall) return null;
             if (instance != null) return instance;
             GameObject prefab = Resources.Load<GameObject>("结算页面");
             if (prefab == null)
@@ -105,8 +106,8 @@ public class EndPanel : MonoBehaviour
     private Coroutine resultAudioRoutine;
     private Vector3 backgroundScale = Vector3.one;
 
-    private void Awake()
-    {
+    private void Awake() {
+        if (!LScreenBuild.IsWall) { Destroy(gameObject); return; }
         if (instance != null && instance != this)
         {
             Destroy(gameObject);
@@ -118,8 +119,7 @@ public class EndPanel : MonoBehaviour
         InitializeOnce();
     }
 
-    private void InitializeOnce()
-    {
+    private void InitializeOnce() {
         if (hasInitialized) return;
         hasInitialized = true;
         if (Myself == null) Myself = GetComponent<CanvasGroup>();
@@ -130,36 +130,31 @@ public class EndPanel : MonoBehaviour
         HideNow();
     }
 
-    private void BindButtons()
-    {
+    private void BindButtons() {
         if (buttonsBound) return;
         if (NextBtn != null) NextBtn.AddListener(NextEvent);
         if (AgainBtn != null) AgainBtn.AddListener(AgainEvent);
         buttonsBound = true;
     }
 
-    private void UnbindButtons()
-    {
+    private void UnbindButtons() {
         if (!buttonsBound) return;
         if (NextBtn != null) NextBtn.RemoveListener(NextEvent);
         if (AgainBtn != null) AgainBtn.RemoveListener(AgainEvent);
         buttonsBound = false;
     }
 
-    public static void Preload()
-    {
+    public static void Preload() {
         EndPanel panel = Instance;
         if (panel != null) panel.InitializeOnce();
     }
 
     /// <summary>场景即将销毁时只隐藏现有结算页，不创建新预制体。</summary>
-    public static void CancelForSceneExit()
-    {
+    public static void CancelForSceneExit() {
         if (instance != null) instance.HideNow();
     }
 
-    public void ShowResult(ResultType result, int leftScore, int rightScore)
-    {
+    public void ShowResult(ResultType result, int leftScore, int rightScore) {
         if (SceneControl.IsTransitionInProgress) return;
         if (!gameObject.activeSelf) gameObject.SetActive(true);
         InitializeOnce();
@@ -200,8 +195,7 @@ public class EndPanel : MonoBehaviour
         PlayResultAudio(result);
     }
 
-    private void ApplyContent(ResultType result)
-    {
+    private void ApplyContent(ResultType result) {
         int index = Mathf.Clamp((int)result, 0, 2);
         Sprite sprite = PickSprite(EndPanelSprite, index);
         if (EndPanelImage != null && sprite != null) EndPanelImage.sprite = sprite;
@@ -227,8 +221,7 @@ public class EndPanel : MonoBehaviour
         if (AgainBtn != null) AgainBtn.gameObject.SetActive(true);
     }
 
-    private void PlayBackgroundEntrance(Sequence sequence)
-    {
+    private void PlayBackgroundEntrance(Sequence sequence) {
         float duration = Mathf.Max(0.1f, BackgroundDuration);
         sequence.Insert(0f, Myself.DOFade(1f, duration * 0.8f).SetEase(Ease.OutSine));
         if (EndPanelImage != null)
@@ -237,8 +230,7 @@ public class EndPanel : MonoBehaviour
         }
     }
 
-    private void BuildVictoryEntrance(Sequence sequence, ResultType result)
-    {
+    private void BuildVictoryEntrance(Sequence sequence, ResultType result) {
         float baseTime = Mathf.Max(0.1f, BackgroundDuration);
         float duration = Mathf.Max(0.1f, ElementDuration);
         EnterPop(sequence, GetPart(ResultText), baseTime + 0.08f, duration + 0.12f, 0.58f, 1.8f);
@@ -257,8 +249,7 @@ public class EndPanel : MonoBehaviour
         }
     }
 
-    private void BuildDrawEntrance(Sequence sequence)
-    {
+    private void BuildDrawEntrance(Sequence sequence) {
         float baseTime = Mathf.Max(0.1f, BackgroundDuration);
         float duration = Mathf.Max(0.1f, ElementDuration);
         EnterSlide(sequence, GetPart(ResultText), baseTime + 0.12f, duration + 0.10f, new Vector2(0f, 24f));
@@ -268,16 +259,14 @@ public class EndPanel : MonoBehaviour
         EnterPop(sequence, GetPart(EqualSign), baseTime + 0.84f, 0.32f, 0.82f, 1.13f);
     }
 
-    private void BuildCommonEnding(Sequence sequence)
-    {
+    private void BuildCommonEnding(Sequence sequence) {
         float baseTime = Mathf.Max(0.1f, BackgroundDuration);
         float duration = Mathf.Max(0.1f, ElementDuration);
         EnterSlide(sequence, GetPart(AgainBtn), baseTime + 1.18f, duration, new Vector2(0f, -24f));
         if (!isLastLevel) EnterSlide(sequence, GetPart(NextBtn), baseTime + 1.30f, duration, new Vector2(0f, -24f));
     }
 
-    private void FinishEntrance(int id)
-    {
+    private void FinishEntrance(int id) {
         if (sessionId != id || !isShowing || transitionRequested) return;
         entranceSequence = null;
         Myself.interactable = true;
@@ -285,8 +274,7 @@ public class EndPanel : MonoBehaviour
         countdownRoutine = StartCoroutine(AutoNextCountdown(id));
     }
 
-    private IEnumerator AutoNextCountdown(int id)
-    {
+    private IEnumerator AutoNextCountdown(int id) {
         while (isLastLevel && !finalVoiceFinished && isShowing && !transitionRequested && sessionId == id) yield return null;
         if (sessionId != id || !isShowing || transitionRequested)
         {
@@ -305,16 +293,15 @@ public class EndPanel : MonoBehaviour
             yield return null;
         }
         countdownRoutine = null;
+        while (sessionId == id && isShowing && !transitionRequested && !SceneControl.Instance.CanPlay) yield return null;
         if (sessionId == id && isShowing && !transitionRequested) NextEvent();
     }
 
-    private UiPart GetPart(Component component)
-    {
+    private UiPart GetPart(Component component) {
         return component != null ? GetPart(component.gameObject) : null;
     }
 
-    private UiPart GetPart(GameObject go)
-    {
+    private UiPart GetPart(GameObject go) {
         if (go == null) return null;
         RectTransform rect = go.transform as RectTransform;
         if (rect == null || rect == Myself.transform) return null;
@@ -331,8 +318,7 @@ public class EndPanel : MonoBehaviour
         return part;
     }
 
-    private void EnterFade(Sequence sequence, UiPart part, float start, float duration)
-    {
+    private void EnterFade(Sequence sequence, UiPart part, float start, float duration) {
         if (part == null) return;
         part.Group.alpha = 0f;
         part.Rect.anchoredPosition = part.Position;
@@ -340,8 +326,7 @@ public class EndPanel : MonoBehaviour
         sequence.Insert(start, part.Group.DOFade(part.Alpha, duration).SetEase(Ease.OutSine));
     }
 
-    private void EnterSlide(Sequence sequence, UiPart part, float start, float duration, Vector2 offset)
-    {
+    private void EnterSlide(Sequence sequence, UiPart part, float start, float duration, Vector2 offset) {
         if (part == null) return;
         part.Group.alpha = 0f;
         part.Rect.localScale = part.Scale;
@@ -350,8 +335,7 @@ public class EndPanel : MonoBehaviour
         sequence.Insert(start, part.Rect.DOAnchorPos(part.Position, duration).SetEase(Ease.OutCubic));
     }
 
-    private void EnterPop(Sequence sequence, UiPart part, float start, float duration, float from, float overshoot)
-    {
+    private void EnterPop(Sequence sequence, UiPart part, float start, float duration, float from, float overshoot) {
         if (part == null) return;
         part.Group.alpha = 0f;
         part.Rect.anchoredPosition = part.Position;
@@ -360,8 +344,7 @@ public class EndPanel : MonoBehaviour
         sequence.Insert(start, part.Rect.DOScale(part.Scale, duration).SetEase(Ease.OutBack, overshoot));
     }
 
-    private void PlayResultAudio(ResultType result)
-    {
+    private void PlayResultAudio(ResultType result) {
         if (_audioSource == null)
         {
             finalVoiceFinished = true;
@@ -375,8 +358,7 @@ public class EndPanel : MonoBehaviour
         if (isLastLevel) resultAudioRoutine = StartCoroutine(PlayFinalStoryVoice(sessionId, clip, GetFinalStoryClip()));
     }
 
-    private IEnumerator PlayFinalStoryVoice(int id, AudioClip resultClip, AudioClip storyClip)
-    {
+    private IEnumerator PlayFinalStoryVoice(int id, AudioClip resultClip, AudioClip storyClip) {
         if (resultClip != null) yield return new WaitForSecondsRealtime(resultClip.length);
         yield return new WaitWhile(() => IsAudioSessionActive(id) && _audioSource != null && _audioSource.isPlaying);
         if (!IsAudioSessionActive(id)) yield break;
@@ -393,13 +375,11 @@ public class EndPanel : MonoBehaviour
         resultAudioRoutine = null;
     }
 
-    private bool IsAudioSessionActive(int id)
-    {
+    private bool IsAudioSessionActive(int id) {
         return sessionId == id && isShowing && !transitionRequested && !SceneControl.IsTransitionInProgress;
     }
 
-    private AudioClip GetFinalStoryClip()
-    {
+    private AudioClip GetFinalStoryClip() {
         SceneControl controller = SceneControl.Instance;
         if (controller == null || controller.SceneDatas == null) return null;
         string activeScene = SceneManager.GetActiveScene().name;
@@ -420,42 +400,35 @@ public class EndPanel : MonoBehaviour
         return PickClip(english ? audioClips_en : audioClips_cn, gameIndex);
     }
 
-    private void StopResultAudio()
-    {
+    private void StopResultAudio() {
         if (resultAudioRoutine != null) StopCoroutine(resultAudioRoutine);
         resultAudioRoutine = null;
         if (_audioSource != null) _audioSource.Stop();
     }
 
-    private static Sprite PickSprite(Sprite[] sprites, int index)
-    {
+    private static Sprite PickSprite(Sprite[] sprites, int index) {
         return sprites != null && index >= 0 && index < sprites.Length ? sprites[index] : null;
     }
 
-    private static AudioClip PickClip(AudioClip[] clips, int index)
-    {
+    private static AudioClip PickClip(AudioClip[] clips, int index) {
         return clips != null && index >= 0 && index < clips.Length ? clips[index] : null;
     }
 
-    private static GameObject GetObject(GameObject[] items, int index)
-    {
+    private static GameObject GetObject(GameObject[] items, int index) {
         return items != null && index >= 0 && index < items.Length ? items[index] : null;
     }
 
-    private static string Localize(string text)
-    {
+    private static string Localize(string text) {
         LanguageManger manager = LanguageManger.Instance;
         return manager != null ? manager.GetValue(text) : text;
     }
 
-    private void SetButtonsEnabled(bool enabled)
-    {
+    private void SetButtonsEnabled(bool enabled) {
         if (NextBtn != null) NextBtn.interactable = enabled && !isLastLevel;
         if (AgainBtn != null) AgainBtn.interactable = enabled;
     }
 
-    private static bool IsCurrentGameLastLevel()
-    {
+    private static bool IsCurrentGameLastLevel() {
         SceneControl controller = SceneControl.Instance;
         if (controller == null) return false;
         string activeScene = SceneManager.GetActiveScene().name;
@@ -485,29 +458,18 @@ public class EndPanel : MonoBehaviour
         return true;
     }
 
-    private static void NotifyControllerReturnHome()
-    {
-        try
-        {
-            UDPSend sender = UDPSend.Instance;
-            if (sender != null) sender.TrySend(ClassEnum.OrderData, new OrderData(Order.返回首页));
-        }
-        catch (Exception exception) { Debug.LogWarning("通知控制端返回首页失败，继续本地返回：" + exception.Message); }
-    }
 
-    private void AgainEvent()
-    {
+
+    private void AgainEvent() {
         BeginExit(true);
     }
 
-    private void NextEvent()
-    {
+    private void NextEvent() {
         BeginExit(false);
     }
 
-    private void BeginExit(bool again)
-    {
-        if (!isShowing || transitionRequested || SceneControl.IsTransitionInProgress) return;
+    private void BeginExit(bool again) {
+        if (!isShowing || transitionRequested || SceneControl.IsTransitionInProgress || !SceneControl.Instance.CanPlay) return;
         transitionRequested = true;
         SetButtonsEnabled(false);
         StopAnimations();
@@ -515,21 +477,19 @@ public class EndPanel : MonoBehaviour
         exitTween = Myself.DOFade(0f, Mathf.Max(0.05f, ExitDuration)).SetEase(Ease.InQuad).SetUpdate(true).OnComplete(() => FinishExit(id, again));
     }
 
-    private void FinishExit(int id, bool again)
-    {
+    private void FinishExit(int id, bool again) {
         if (id != sessionId || SceneControl.IsTransitionInProgress) return;
         exitTween = null;
         HideNow();
         if (again)
         {
-            UIState.SendEventMsg("Again", "Again");
+            SceneControl.Instance.Replay();
         }
         else
         {
             SceneControl controller = SceneControl.Instance;
             if (controller != null && isLastLevel)
             {
-                NotifyControllerReturnHome();
                 controller.Back();
                 return;
             }
@@ -548,8 +508,7 @@ public class EndPanel : MonoBehaviour
         }
     }
 
-    private void StopAnimations()
-    {
+    private void StopAnimations() {
         StopResultAudio();
         if (countdownRoutine != null) StopCoroutine(countdownRoutine);
         if (entranceSequence != null) entranceSequence.Kill();
@@ -559,8 +518,7 @@ public class EndPanel : MonoBehaviour
         exitTween = null;
     }
 
-    private void RestoreParts()
-    {
+    private void RestoreParts() {
         foreach (UiPart part in parts.Values)
         {
             if (part == null || part.Rect == null || part.Group == null) continue;
@@ -571,8 +529,7 @@ public class EndPanel : MonoBehaviour
         if (EndPanelImage != null) EndPanelImage.rectTransform.localScale = backgroundScale;
     }
 
-    private void HideNow()
-    {
+    private void HideNow() {
         sessionId++;
         StopAnimations();
         isShowing = false;
@@ -589,20 +546,17 @@ public class EndPanel : MonoBehaviour
         if (_audioSource != null) _audioSource.Stop();
     }
 
-    private void OnDisable()
-    {
+    private void OnDisable() {
         if (hasInitialized) HideNow();
     }
 
-    private void OnDestroy()
-    {
+    private void OnDestroy() {
         StopAnimations();
         UnbindButtons();
         if (instance == this) instance = null;
     }
 
-    private void OnValidate()
-    {
+    private void OnValidate() {
         autoNextCountDown = Mathf.Max(1f, autoNextCountDown);
         BackgroundDuration = Mathf.Max(0.1f, BackgroundDuration);
         ElementDuration = Mathf.Max(0.1f, ElementDuration);

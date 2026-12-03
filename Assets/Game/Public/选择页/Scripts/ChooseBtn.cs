@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,19 +15,16 @@ public class ChooseBtn : TouchUIButton
     private Tween scaleTween;
     private bool selected;
 
-    protected override void Awake()
-    {
+    protected override void Awake() {
         defaultScale = transform.localScale;
         base.Awake();
     }
 
-    protected override void PlayPressedVisual()
-    {
+    protected override void PlayPressedVisual() {
         SetSelected(true);
     }
 
-    protected override void RefreshVisual()
-    {
+    protected override void RefreshVisual() {
         base.RefreshVisual();
         if (!selected || !interactable) return;
 
@@ -37,8 +34,7 @@ public class ChooseBtn : TouchUIButton
         if (image != null && sprite != null) image.sprite = sprite;
     }
 
-    public void SetSelected(bool value, bool animate = true)
-    {
+    public void SetSelected(bool value, bool animate = true) {
         if (selected == value && animate) return;
         selected = value;
         RefreshVisual();
@@ -55,8 +51,7 @@ public class ChooseBtn : TouchUIButton
         scaleTween = transform.DOScale(targetScale, ScaleDuration).SetEase(Ease.OutQuad).SetUpdate(true).OnKill(() => scaleTween = null);
     }
 
-    private void OnDestroy()
-    {
+    private void OnDestroy() {
         scaleTween?.Kill();
     }
 }
