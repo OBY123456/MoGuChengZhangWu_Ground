@@ -233,10 +233,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 99e5febe03f1d7a41b44083cfe2828ed, type: 3}
     - {fileID: 21300000, guid: 6cf3bfb62c3916249a8a06ccc652c829, type: 3}
     loadingPrompt: "\u2014\u6B63\u5728\u5BFB\u627E\u5B9D\u85CF\uFF0C\u8BF7\u7A0D\u540E\u2014"
-    LevelMapPath: 
-    LoadingVoiceClip:
-    - {fileID: 0}
-    - {fileID: 0}
+    LevelMapPath: "\u76CA\u667A\u6D77\u76D7"
   - GameName: "\u68EE\u6797\u4FA6\u63A2"
     SceneName:
     - "\u58F0\u97F3\u6797"
@@ -250,9 +247,6 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 31a6c726f918716449eca5c006180378, type: 3}
     loadingPrompt: "\u2014\u6B63\u5728\u5BFB\u627E\u68EE\u6797\u7EBF\u7D22\uFF0C\u8BF7\u7A0D\u540E\u2014"
     LevelMapPath: 
-    LoadingVoiceClip:
-    - {fileID: 0}
-    - {fileID: 0}
   - GameName: "\u592A\u7A7A\u5DE5\u7A0B\u5E08"
     SceneName:
     - "\u4FEE\u590D\u6838"
@@ -266,9 +260,6 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 7fac5eacd3990b046b6fa7d6d191fcd7, type: 3}
     loadingPrompt: "\u2014\u6B63\u5728\u542F\u52A8\u592A\u7A7A\u4EFB\u52A1\uFF0C\u8BF7\u7A0D\u540E\u2014"
     LevelMapPath: 
-    LoadingVoiceClip:
-    - {fileID: 0}
-    - {fileID: 0}
   - GameName: "\u6D77\u6D0B\u5B88\u62A4\u961F"
     SceneName:
     - "\u56DE\u5BB6\u8DEF"
@@ -282,9 +273,6 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 4523412a6a33d6e459f45293bc99f362, type: 3}
     loadingPrompt: "\u2014\u6B63\u5728\u63A2\u7D22\u6D77\u6D0B\u4EFB\u52A1\uFF0C\u8BF7\u7A0D\u540E\u2014"
     LevelMapPath: 
-    LoadingVoiceClip:
-    - {fileID: 0}
-    - {fileID: 0}
   LoadingTimerImage: {fileID: 2399672317004251002}
   LoadingNumber: {fileID: 3838605958165304860}
   LoadingPromptText: {fileID: 6101181540269471821}

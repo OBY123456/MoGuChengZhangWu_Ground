@@ -193,7 +193,7 @@ public class TouchUIButton : BaseTouch
             m_OnClickWithPoint.Invoke(point);
         }
 
-        if (LScreenBuild.IsWall) AudioManager.PlayAudio("按钮音效", null, MTFrame.MTAudio.AudioEnunType.Effset);
+        AudioManager.PlayAudio("按钮音效", null, MTFrame.MTAudio.AudioEnunType.Effset);
     }
 
     public bool IsActiveAndInteractable() {

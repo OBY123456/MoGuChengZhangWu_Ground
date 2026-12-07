@@ -25,8 +25,8 @@ public sealed class LScreenLink : MonoBehaviour
     public event Action<LScreenFrame> Received;
     public event Action PeerRestarted;
     public bool Connected { get { return !string.IsNullOrEmpty(peerId) && UDPSend.Instance != null && UDPSend.Instance.IsConnected; } }
-    public double WallTime { get { return Time.realtimeSinceStartup + (LScreenBuild.IsWall ? 0d : clockOffset); } }
-    public bool ClockReady { get { return LScreenBuild.IsWall || clockReady; } }
+    public double WallTime { get { return Time.realtimeSinceStartup + clockOffset; } }
+    public bool ClockReady { get { return clockReady; } }
 
     private readonly string bootId = Guid.NewGuid().ToString("N");
     private readonly SortedDictionary<long, Pending> pending = new SortedDictionary<long, Pending>();
@@ -119,8 +119,7 @@ public sealed class LScreenLink : MonoBehaviour
         {
             if (frame.Kind != "Hello") return;
             string role = Decode<string>(frame.Json);
-            if (role == LScreenBuild.Role) { Debug.LogWarning("检测到同角色设备，请分别安装墙面端与地面端程序。"); return; }
-            if (role != "Wall" && role != "Floor") return;
+            if (role != "Wall") { Debug.LogWarning("地面端只接受墙面端的握手。"); return; }
             if (peerId != packet.Sender)
             {
                 bool restarted = !string.IsNullOrEmpty(peerId);
@@ -152,8 +151,7 @@ public sealed class LScreenLink : MonoBehaviour
     }
 
     private void Deliver(LScreenFrame frame) {
-        if (frame.Kind == "ClockPing" && LScreenBuild.IsWall) { Send("ClockPong", "", 0, frame.At, false, WallTime); return; }
-        if (frame.Kind == "ClockPong" && !LScreenBuild.IsWall)
+        if (frame.Kind == "ClockPong")
         {
             double sent = Decode<double>(frame.Json);
             double now = Time.realtimeSinceStartup;
@@ -174,10 +172,10 @@ public sealed class LScreenLink : MonoBehaviour
         if (now >= nextHello && UDPSend.Instance != null && UDPSend.Instance.IsConnected)
         {
             nextHello = now + 0.5f;
-            Send("Hello", "", 0, LScreenBuild.Role, false);
+            Send("Hello", "", 0, "Floor", false);
         }
         if (!Connected) return;
-        if (!LScreenBuild.IsWall && now >= nextPing)
+        if (now >= nextPing)
         {
             nextPing = now + 0.5f;
             Send("ClockPing", "", 0, null, false, now);
