@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using Newtonsoft.Json;
 using MTFrame.MTEvent;
 using UnityEngine;
 
@@ -29,6 +30,7 @@ public class UDPReceive : MonoBehaviour
     public string ConnectedClientIp { get; private set; }
     public string LastReceivedMessage { get; private set; }
     public int ListenPort { get { return listenPort; } }
+    public bool IsListening { get { return socket != null && !paused && isActiveAndEnabled; } }
     public bool HasRecentClient => IsClientConnected && socket != null && !paused && isActiveAndEnabled && Time.realtimeSinceStartup - lastClientMessageTime <= clientTimeoutSeconds;
 
     private readonly object queueLock = new object();
@@ -60,6 +62,7 @@ public class UDPReceive : MonoBehaviour
     private void Start() {
         if (Instance != this) return;
         started = true;
+        listenPort = Config.ProgramConfig.Instance.FloorPort;
         Init();
     }
 
@@ -95,6 +98,27 @@ public class UDPReceive : MonoBehaviour
             StopSocket(true);
             nextOpenTime = Time.realtimeSinceStartup + reopenIntervalSeconds;
         }
+    }
+
+    public bool RestartOnPort(int port) {
+        if (port < 1 || port > 65535) return false;
+        int oldPort = listenPort;
+        StopSocket(true);
+        listenPort = port;
+        nextOpenTime = 0f;
+        if (paused || !isActiveAndEnabled) return true;
+        Init();
+        if (socket != null) return true;
+        listenPort = oldPort;
+        Init();
+        return false;
+    }
+
+    // 切换Socket后保留已识别的墙面IP，不修改手动IP及其他Inspector配置。
+    public void RememberClientIp(string address) {
+        IPAddress ip;
+        if (string.IsNullOrWhiteSpace(address) || !IPAddress.TryParse(address, out ip) || ip.AddressFamily != AddressFamily.InterNetwork) return;
+        AcceptClient(new IPEndPoint(ip, 0));
     }
 
     private void ReceiveLoop(Socket activeSocket) {
@@ -161,6 +185,7 @@ public class UDPReceive : MonoBehaviour
         }
 
         float now = Time.realtimeSinceStartup;
+        foreach (string key in new List<string>(configurationAssemblies.Keys)) if (now - configurationAssemblies[key].Created > 5f) configurationAssemblies.Remove(key);
         if (IsClientConnected && now - lastClientMessageTime > clientTimeoutSeconds) DisconnectClient();
 
         if (socketFaulted)
@@ -182,7 +207,9 @@ public class UDPReceive : MonoBehaviour
             if (classEnum == ClassEnum.LScreenPacket)
             {
                 LScreenPacket packet = ClassToJson.Parse<LScreenPacket>(data.classJson);
-                if (packet != null && AcceptClient(remote) && LScreenLink.Instance != null) LScreenLink.Instance.ReceivePacket(packet);
+                if (packet == null || !AcceptClient(remote)) return;
+                if (HandleConfigurationPacket(packet, remote)) return;
+                if (LScreenLink.Instance != null) LScreenLink.Instance.ReceivePacket(packet);
                 return;
             }
             if (classEnum == ClassEnum.HeartbeatData)
@@ -200,6 +227,49 @@ public class UDPReceive : MonoBehaviour
             }
         }
         catch (Exception ex) { Debug.LogError("[UDPReceive] 数据解析或游戏事件异常：" + ex, this); }
+    }
+
+    private sealed class ConfigurationAssembly
+    {
+        public LScreenPacket[] Packets;
+        public int Received;
+        public float Created;
+    }
+
+    private sealed class ConfigurationFrame
+    {
+        public string Kind, Json;
+    }
+
+    private readonly Dictionary<string, ConfigurationAssembly> configurationAssemblies = new Dictionary<string, ConfigurationAssembly>();
+
+    // 配置使用无目标、无可靠序号的帧；完整Hello等原消息仍原样交给现有LScreenLink。
+    // 这样无需替换或猜测地面现有LScreenLink/LScreenProtocol的版本。
+    private bool HandleConfigurationPacket(LScreenPacket packet, IPEndPoint remote) {
+        if (!string.IsNullOrEmpty(packet.Target) || packet.Sequence != 0 || packet.Ack != 0) return false;
+        if (string.IsNullOrEmpty(packet.Sender) || packet.Count < 1 || packet.Count > 128 || packet.Part < 0 || packet.Part >= packet.Count || packet.Text == null || packet.Text.Length > 96) return true;
+        string key = remote.Address + ":" + packet.Sender + ":" + packet.Id;
+        ConfigurationAssembly assembly;
+        if (!configurationAssemblies.TryGetValue(key, out assembly))
+        {
+            if (configurationAssemblies.Count >= 256) return true;
+            assembly = new ConfigurationAssembly { Packets = new LScreenPacket[packet.Count], Created = Time.realtimeSinceStartup };
+            configurationAssemblies.Add(key, assembly);
+        }
+        if (assembly.Packets.Length != packet.Count) return true;
+        if (assembly.Packets[packet.Part] == null) { assembly.Packets[packet.Part] = packet; assembly.Received++; }
+        if (assembly.Received != packet.Count) return true;
+        configurationAssemblies.Remove(key);
+        string[] parts = new string[packet.Count];
+        for (int i = 0; i < parts.Length; i++) parts[i] = assembly.Packets[i].Text;
+        ConfigurationFrame frame = JsonConvert.DeserializeObject<ConfigurationFrame>(string.Concat(parts));
+        if (frame != null && frame.Kind == "SettingsOffer")
+        {
+            Config.ProgramConfig.Instance.ReceiveWallPortSettings(frame.Json, remote.Address.ToString());
+            return true;
+        }
+        if (LScreenLink.Instance != null) foreach (LScreenPacket part in assembly.Packets) LScreenLink.Instance.ReceivePacket(part);
+        return true;
     }
 
     private void DispatchToGame<T>(T value, DataClass data, IPEndPoint remote) where T : class {

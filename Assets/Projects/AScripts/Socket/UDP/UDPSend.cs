@@ -64,6 +64,7 @@ public class UDPSend : MonoBehaviour
     private void Start() {
         if (Instance != this) return;
         started = true;
+        serverPort = Config.ProgramConfig.Instance.WallPort;
         Init();
     }
 
@@ -190,6 +191,26 @@ public class UDPSend : MonoBehaviour
         if (logNetworkState) Debug.Log(connected ? "[UDPSend] 控制端在线，可以发送业务消息。" : "[UDPSend] 控制端离线或发送 Socket 不可用。", this);
         ConnectionChanged?.Invoke(connected);
         onConnectionChanged?.Invoke(connected);
+    }
+
+    public bool RestartOnPort(int port) {
+        if (port < 1 || port > 65535) return false;
+        StopSocket();
+        serverPort = port;
+        nextSocketOpenTime = 0f;
+        if (!paused) Init();
+        return socket != null || paused || !isActiveAndEnabled;
+    }
+
+    // 配置迁移不依赖当前连接状态，允许向旧端口/新端口直接发送。
+    public bool SendToPort(LScreenPacket packet, int port, string address = null) {
+        if (port < 1 || port > 65535) return false;
+        string target = string.IsNullOrWhiteSpace(address) ? manualServerIp : address;
+        if (string.IsNullOrWhiteSpace(target) && UDPReceive.Instance != null && UDPReceive.Instance.HasRecentClient) target = UDPReceive.Instance.ConnectedClientIp;
+        if (string.IsNullOrWhiteSpace(target)) target = broadcastAddress;
+        IPAddress ip;
+        if (!IPAddress.TryParse(target, out ip) || ip.AddressFamily != AddressFamily.InterNetwork) return false;
+        return SendData(ClassToJson.CreateData(ClassEnum.LScreenPacket, packet), new IPEndPoint(ip, port));
     }
 
     public void SetManualServerIp(string address) {
